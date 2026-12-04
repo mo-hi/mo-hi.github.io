@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Briefe</title>
+
+    <!-- PLACEHOLDER CSS NODE JS-->
+</head>
+
+<body>
+    <!-- PLACEHOLDER SVG NODE JS-->
+
+    <div class="flex-col">
+        <div id="id-menubar" style="width:100%;">
+            <!-- PLACEHOLDER MENUBAR NODE JS-->
+        </div>
+        <div class="flex-row">
+            <div id="id-sidebar" style="width:10%">
+                <!-- PLACEHOLDER SIDEBAR NODE JS-->
+            </div>
+            <div id="id-content" style="width:70%">
+                <header>
+                    <h1>Briefe</h1>
+                    <span>Alle</span>
+                </header>
+                <!-- PLACEHOLDER CONTENT NODE JS-->
+            </div>
+            <div id="id-properties" style="width:20%">
+                <!-- PLACEHOLDER PROPERTIES NODE JS-->
+            </div>
+        </div>
+    </div>
+
+
+    <script src="../../basis/js/b.js"></script>
+    <script src="../../navbar/js/nav.js"></script>
+
+    <script>
+        function showSubset(element) {
+            if (element.textContent.trim() === 'Alle Briefe') {
+                document.querySelector('header span').textContent = "Alle"
+                renderBriefe(MEINE_BRIEFE);
+                return;
+            }
+
+            document.querySelector('header span').textContent = element.textContent.trim();
+            let subSet = MEINE_BRIEFE.filter(brief => brief.year === element.textContent.trim());
+            renderBriefe(subSet);
+        }
+
+    </script>
+
+    <!-- PLACEHOLDER JS NODE JS-->
+</body>
+
+</html>

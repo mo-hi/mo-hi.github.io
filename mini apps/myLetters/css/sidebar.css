@@ -1,0 +1,94 @@
+/* 1. Structural Layout & Position */
+nav.sidebar {
+    display: flex !important;
+    /* Force flex over standard block layout */
+    flex-direction: column;
+    /* Stack elements vertically */
+    align-items: stretch;
+    /* Elements stretch to full width */
+    width: 94%;
+    /* Standard sidebar width */
+    height: 92vh;
+    /* Full screen height */
+    overflow-y: auto;
+    /* Allow scrolling inside sidebar if menu is long */
+    overflow-x: hidden;
+    transition: width 0.3s ease;
+    /* Smooth sliding animation */
+}
+
+/* 2. Item Layout Resets */
+nav.sidebar a,
+nav.sidebar div.drop {
+    float: none;
+    /* Destroy the top navbar's float behavior */
+    width: 100%;
+    /* Guarantee full block coverage */
+
+}
+
+nav.sidebar a {
+    display: block;
+    /* Change inline-block to block for vertical stacking */
+    text-align: left;
+    /* Sidebars traditionally read left-aligned */
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* 3. Accordion Dropdown Adaptation */
+nav.sidebar div.drop>div.down {
+    position: relative;
+    /* Instead of absolute floating, slide inline */
+    width: 100%;
+    min-width: 100%;
+    z-index: auto;
+    box-shadow: none;
+    /* Strip drop-shadow meant for floating cards */
+}
+
+/* Visual indentation for nested sidebar drop items */
+nav.sidebar div.drop>div.down a {
+    padding-left: 28px;
+    text-align: left;
+}
+
+nav.sidebar div.drop>div.down>div.drop>div.down a {
+    padding-left: 40px;
+    text-align: left;
+}
+
+nav.sidebar div.drop>div.down>div.drop>div.down>div.drop>div.down a {
+    padding-left: 52px;
+    text-align: left;
+}
+
+nav.sidebar div.drop>div.down>div.drop>div.down>div.drop>div.down>div.drop>div.down a {
+    padding-left: 64px;
+    text-align: left;
+}
+
+
+
+/* Sidebar override for the divider */
+nav.sidebar hr.nav-divider {
+    width: auto;
+    /* Let it stretch across the width */
+    height: 1px;
+    /* Make it a traditional horizontal line */
+    margin: 0
+}
+
+
+/* Sidebar override for the spacer */
+nav.sidebar hr.nav-spacer {
+    float: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+}
+
+nav.sidebar hr.nav-spacer {
+    height: 20px;
+}
+

@@ -1,0 +1,45 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.flex-col {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* Nimmt die volle Bildschirmhöhe ein */
+    margin: 0;
+}
+
+#id-menubar {
+    width: 100%;
+    box-sizing: border-box;
+    position: sticky; top: 0; z-index: 1000;
+}
+
+.flex-row {
+    display: flex;       /* Macht den Container zum Flexbox-Layout */
+    width: 100%;         /* Nimmt die volle Breite ein */
+    height: 100vh; /* WICHTIG: Begrenzt das Layout auf die Bildschirmhöhe */
+    flex-direction: row; /* Ordnet die Spalten nebeneinander an */
+}
+
+/* Optional: Damit sich die Breiten (10%, 70%, 20%) exakt halten und nichts sprengt */
+.flex-row > div {
+    flex-shrink: 0;      /* Verhindert, dass Spalten automatisch zusammengedrückt werden */
+}
+
+#id-sidebar, #id-properties {
+    height: 100%;
+    overflow: hidden; /* Oder eigene Logik falls nötig */
+}
+
+#id-content {
+    height: 100%;
+    min-height: 0;     /* WICHTIG: Verhindert, dass das Flex-Element vom Inhalt aufgeblasen wird */
+    overflow-y: auto; /* Damit der Hauptinhalt scrollbar ist */
+    box-sizing: border-box;
+}
+

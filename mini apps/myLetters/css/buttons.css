@@ -1,0 +1,38 @@
+/* buttons indicate inteactions with external elements */
+button {
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 7px 16px;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+button.not-available {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column; /* Buttons untereinander (für nebeneinander: 'row' nutzen) */
+    gap: 8px; /* Abstand zwischen den Buttons */
+}
+
+
+
+/* override default button styles for div.btn */
+div.btn {
+    background-color: var(--btn-color); 
+    color: #fff;
+    border: 1px solid var(--btn-color);
+}
+
+div.btn:hover {
+    filter: brightness(1.2);
+}

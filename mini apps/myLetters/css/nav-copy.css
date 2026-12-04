@@ -1,0 +1,181 @@
+/* Navigation Bar Styles */
+div:has(nav) {
+  display: block;
+  padding: 0;
+}
+
+nav {
+  display: flex;
+  align-items: center; /* richtet alle Elemente auf gleicher vertikaler Höhe aus */
+  flex-wrap: wrap;     /* erlaubt Umbruch bei zu wenig Platz, falls gewünscht */
+  padding: 0;
+  /* overflow: hidden; -> bei Dropdowns/Menüs ggf. weglassen oder auf overflow-x: clip ändern, damit Popups nicht abgeschnitten werden */
+}
+
+nav > a,
+nav > div{
+  display: inline-flex; /* oder flex, falls innen zentriert werden soll */
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+/* override when parent has class multi-nav */
+.nav-multi nav {
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    /* Required so dropdowns don't get cut off! */
+    height: 100%;
+    /* Ensure it fills the parent bar height */
+}
+
+nav.nav-style-arrow-C div.drop>a::after {
+    content: " \25BC";
+}
+
+nav.nav-style-arrow-D div.drop>a::after {
+    content: " \25BD";
+}
+
+nav.nav-style-arrow-E div.drop>a::after {
+    content: "\25BE";
+}
+
+/* a is flex containter, space between "text" and "arrow" */
+.sidebar.nav-style-arrow-C div.drop>a,
+.sidebar.nav-style-arrow-D div.drop>a,
+.sidebar.nav-style-arrow-E div.drop>a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* Pushes the text left, arrow right */
+    width: 100%;
+    /* Ensures the link takes up the full sidebar width */
+}
+
+/* Pushes the arrow to the far right */
+.sidebar.nav-style-arrow-C div.drop>a::after,
+.sidebar.nav-style-arrow-D div.drop>a::after,
+.sidebar.nav-style-arrow-E div.drop>a::after {
+    margin-left: auto;
+}
+
+nav div.drop>div.down {
+    display: none;
+    position: absolute;
+    min-width: 160px;
+    z-index: 1;
+}
+
+nav div.drop>div.down a {
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+}
+
+nav div.drop.hover-toggle:hover div.down {
+    display: block;
+}
+
+nav>info {
+    position: static;
+    display: inline-block;
+    text-align: center;
+    padding: 14px 16px;
+}
+
+
+
+
+nav hr.nav-divider {
+    display: inline-block;
+    float: left;
+    border: none;
+    opacity: 0.15;
+    /* Clean, subtle overlay line */
+    margin: 0 10px;
+    /* Default horizontal gap for navbar */
+    width: 2px;
+    /* In a standard horizontal navbar, it's a vertical line */
+}
+
+nav hr.nav-divider {
+    height: 46.5px;
+}
+
+.nav-compact nav hr.nav-divider {
+    height: 38.4px;
+}
+
+.nav-slim nav hr.nav-divider {
+    height: 28.4px;
+}
+
+nav hr.nav-spacer {
+    display: inline-block;
+    float: left;
+    border: none;
+    background: transparent;
+    /* Strips the default divider line color */
+    opacity: 0;
+    /* Ensures it is completely invisible */
+    height: 1px;
+    margin: 0;
+    /* Reset divider margins */
+    pointer-events: none;
+}
+
+nav hr.nav-spacer {
+    width: 60px;
+}
+
+
+/* ==========================================
+   Mobile Navbar
+   ========================================== */
+
+/* Container styling */
+.mobile-navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+/* Flexbox layout for equal distribution */
+.mobile-navbar nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 60px;
+}
+
+/* Individual tab styling */
+.mobile-navbar nav a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 14px;
+
+    /* Smooth transition for active/hover states */
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    /* Touch target padding for mobile usability */
+    padding: 8px 0;
+}
+
+.mobile-navbar nav a:active {
+    transform: translateY(1px);
+}

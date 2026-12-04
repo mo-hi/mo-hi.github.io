@@ -1,0 +1,14 @@
+/* Standard (Blau) */
+.svg-brief.blue { --brief-color: #3B82F6; }
+
+/* Variante für Mahnungen / Wichtig (Rot) */
+.svg-brief.red { --brief-color: #EF4444; }
+
+/* Variante für Rechnungen / Finanzen (Grün) */
+.svg-brief.green { --brief-color: #10B981; }
+
+/* Variante für Verträge / Offizielles (Lila/Indigo) */
+.svg-brief.purple { --brief-color: #8B5CF6; }
+
+/* Variante für Werbung / Sonstiges (Grau/Orange etc.) */
+.svg-brief.orange { --brief-color: #F59E0B; }

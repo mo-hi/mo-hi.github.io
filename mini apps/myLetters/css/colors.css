@@ -1,0 +1,16 @@
+:root {
+  --menubar-bg: #1e293b;
+  --menubar-text: #f8fafc;
+  --sidebar-bg: #f1f5f9;
+  --sidebar-text: #0f172a;
+}
+
+#id-menubar {
+  background-color: var(--menubar-bg);
+  color: var(--menubar-text);
+}
+
+#id-sidebar {
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
+}
