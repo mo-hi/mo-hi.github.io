@@ -3,31 +3,6 @@
             color: var(--color-gray-900);
         }
 
-        #id-menubar,
-        #id-menubar a {
-            background-color: var(--color-stone-400);
-            color: var(--color-stone-800);
-            font-size: 18px;
-            font-weight: 500;
-        }
-
-        #id-sidebar,
-        #id-sidebar a {
-            background-color: var(--color-slate-300);
-            color: var(--color-slate-800);
-            font-size: 18px;
-            font-weight: 500;
-        }
-
-
-        #id-sidebar a:hover,
-        #id-menubar a:hover {
-            filter: brightness(1.6);
-        }
-
-        nav hr.nav-divider {
-            background-color: var(--color-gray-900);
-        }
 
         .card.active {
             border: 2px solid var(--color-cyan-800);

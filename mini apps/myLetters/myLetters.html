@@ -503,6 +503,509 @@
     font-size: 0px;
     border-radius: 2px;
 }
+/* C:/git/mo-hi.github.io/navbar/css/nav.css */
+:root {
+    --color-nav-bg: #343a40;
+    --color-nav-down-bg: #374151;
+
+    --color-nav-font: white;
+
+    --color-nav-btn-bg: #007bff;
+    --color-nav-btn-font: white;
+}
+
+div:has(nav) {
+    display: block;
+    padding: 0;
+}
+
+nav {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+}
+
+nav>a,
+nav>div.drop,
+nav span.nav-text {
+    float: left;
+}
+
+/* nav > a, nav > div.drop a { */
+nav a,
+nav span.nav-text,
+.sidebar a {
+    display: inline-block;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+}
+
+/* Color of the nav */
+:has(> nav),
+nav,
+nav>a,
+nav>div.drop>a {
+    color: var(--color-nav-font);
+    background-color: var(--color-nav-bg);
+}
+
+nav>div.drop>div.down>a {
+    color: var(--color-nav-font);
+    background-color: var(--color-nav-down-bg);
+}
+
+nav>a:hover,
+nav>div.drop>a:hover,
+nav>div.drop>div.down>a:hover {
+    filter: brightness(1.6);
+}
+
+nav>a[class^="nav-btn"] {
+    transition: filter 0.2s, transform 0.1s;
+    background-color: var(--color-nav-btn-bg);
+    color: var(--color-nav-btn-font);
+}
+
+nav>a[class^="nav-btn"]:hover {
+    background-color: color-mix(in srgb, var(--color-nav-btn-bg, #000), white 15%);
+}
+
+/* Any element with the .nav-fixed class that is also the direct parent of a nav 
+*/
+.nav-fixed:has(nav) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.nav-fixed-bottom:has(nav) {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+.nav-multi:has(nav) {
+    display: flex;
+    align-items: center;
+    /*  justify-content: flex-start; Default: everything to the left*/
+    justify-content: space-between;
+    /* Default: everything to the left */
+    box-sizing: border-box;
+}
+
+.nav-slim nav>a,
+.nav-slim nav>.drop>a,
+.nav-slim nav>.drop>.down>a,
+.nav-slim nav>info {
+    padding: 5px 10px;
+    /* 5px vertical, 10px horizontal */
+}
+
+.nav-compact nav>a,
+.nav-compact nav>.drop>a,
+.nav-compact nav>.drop>.down>a,
+.nav-compact nav>info {
+    padding: 10px 14px;
+    /* 10px vertical, 14px horizontal */
+}
+
+.nav-multi nav.nav-middle {
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+}
+
+.nav-multi nav.nav-right {
+    margin-left: auto;
+}
+
+
+/* override when parent has class multi-nav */
+.nav-multi nav {
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    /* Required so dropdowns don't get cut off! */
+    height: 100%;
+    /* Ensure it fills the parent bar height */
+}
+
+nav.nav-style-arrow-C div.drop>a::after {
+    content: " \25BC";
+}
+
+nav.nav-style-arrow-D div.drop>a::after {
+    content: " \25BD";
+}
+
+nav.nav-style-arrow-E div.drop>a::after {
+    content: "\25BE";
+}
+
+/* a is flex containter, space between "text" and "arrow" */
+.sidebar.nav-style-arrow-C div.drop>a,
+.sidebar.nav-style-arrow-D div.drop>a,
+.sidebar.nav-style-arrow-E div.drop>a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* Pushes the text left, arrow right */
+    width: 100%;
+    /* Ensures the link takes up the full sidebar width */
+}
+
+/* Pushes the arrow to the far right */
+.sidebar.nav-style-arrow-C div.drop>a::after,
+.sidebar.nav-style-arrow-D div.drop>a::after,
+.sidebar.nav-style-arrow-E div.drop>a::after {
+    margin-left: auto;
+}
+
+nav div.drop>div.down {
+    display: none;
+    position: absolute;
+    min-width: 160px;
+    z-index: 1;
+}
+
+nav div.drop>div.down a {
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+}
+
+nav div.drop.hover-toggle:hover div.down {
+    display: block;
+}
+
+nav>info {
+    position: static;
+    display: inline-block;
+    text-align: center;
+    padding: 14px 16px;
+}
+
+/* Buttons*/
+nav>a[class^="nav-btn"] {
+    /* nav > a.nav-btn { */
+    margin: 6px 8px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Compact Button Style */
+.nav-compact nav>a[class^="nav-btn"] {
+    margin: 4px 8px;
+    padding: 6px 14px;
+}
+
+/* Hover & Active states */
+nav>a[class^="nav-btn"]:hover {
+    filter: brightness(1.2);
+}
+
+nav>a[class^="nav-btn"]:active {
+    transform: translateY(1px);
+}
+
+
+/* Handling the "Slim" version */
+.nav-slim nav>a[class^="nav-btn"] {
+    margin: 2px 8px;
+    padding: 4px 12px;
+}
+
+
+nav hr.nav-divider {
+    display: inline-block;
+    float: left;
+    border: none;
+    background-color: var(--color-nav-font);
+    opacity: 0.15;
+    /* Clean, subtle overlay line */
+    margin: 0 10px;
+    /* Default horizontal gap for navbar */
+    width: 1px;
+    /* In a standard horizontal navbar, it's a vertical line */
+}
+
+nav hr.nav-divider {
+    height: 46.5px;
+}
+
+.nav-compact nav hr.nav-divider {
+    height: 38.4px;
+}
+
+.nav-slim nav hr.nav-divider {
+    height: 28.4px;
+}
+
+nav hr.nav-spacer {
+    display: inline-block;
+    float: left;
+    border: none;
+    background: transparent;
+    /* Strips the default divider line color */
+    opacity: 0;
+    /* Ensures it is completely invisible */
+    height: 1px;
+    margin: 0;
+    /* Reset divider margins */
+    pointer-events: none;
+}
+
+nav hr.nav-spacer {
+    width: 60px;
+}
+
+
+/* ==========================================
+   Mobile Navbar
+   ========================================== */
+
+/* Container styling */
+.mobile-navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+/* Flexbox layout for equal distribution */
+.mobile-navbar nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 60px;
+}
+
+/* Individual tab styling */
+.mobile-navbar nav a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 14px;
+
+    /* Smooth transition for active/hover states */
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    /* Touch target padding for mobile usability */
+    padding: 8px 0;
+}
+
+.mobile-navbar nav a:active {
+    transform: translateY(1px);
+}
+
+/* ==========================================
+   SIDEBAR Overrides
+   ========================================== */
+
+.nav-fixed:has(nav.sidebar) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin-left: 0;
+    margin-right: auto;
+}
+
+/* 1. Structural Layout & Position */
+nav.sidebar {
+    display: flex !important;
+    /* Force flex over standard block layout */
+    flex-direction: column;
+    /* Stack elements vertically */
+    align-items: stretch;
+    /* Elements stretch to full width */
+    width: 94%;
+    /* Standard sidebar width */
+    height: 100vh;
+    /* Full screen height */
+    overflow-y: auto;
+    /* Allow scrolling inside sidebar if menu is long */
+    overflow-x: hidden;
+    transition: width 0.3s ease;
+    /* Smooth sliding animation */
+}
+
+div:has(nav.sidebar) {
+    transition: width 0.3s ease;
+    /* Smooth sliding animation */
+}
+
+/* 2. Item Layout Resets */
+nav.sidebar a,
+nav.sidebar div.drop {
+    float: none;
+    /* Destroy the top navbar's float behavior */
+    width: 100%;
+    /* Guarantee full block coverage */
+
+}
+
+nav.sidebar a {
+    display: block;
+    /* Change inline-block to block for vertical stacking */
+    text-align: left;
+    /* Sidebars traditionally read left-aligned */
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* 3. Accordion Dropdown Adaptation */
+nav.sidebar div.drop>div.down {
+    position: relative;
+    /* Instead of absolute floating, slide inline */
+    width: 100%;
+    min-width: 100%;
+    z-index: auto;
+    box-shadow: none;
+    /* Strip drop-shadow meant for floating cards */
+}
+
+/* Visual indentation for nested sidebar drop items */
+nav.sidebar div.drop>div.down a {
+    padding-left: 28px;
+    text-align: left;
+}
+
+nav.sidebar div.drop>div.down>div.drop>div.down a {
+    padding-left: 40px;
+    text-align: left;
+}
+
+nav.sidebar div.drop>div.down>div.drop>div.down>div.drop>div.down a {
+    padding-left: 52px;
+    text-align: left;
+}
+
+nav.sidebar div.drop>div.down>div.drop>div.down>div.drop>div.down>div.drop>div.down a {
+    padding-left: 64px;
+    text-align: left;
+}
+
+
+
+/* Sidebar override for the divider */
+nav.sidebar hr.nav-divider {
+    width: auto;
+    /* Let it stretch across the width */
+    height: 1px;
+    /* Make it a traditional horizontal line */
+    margin: 0
+}
+
+
+/* Sidebar override for the spacer */
+nav.sidebar hr.nav-spacer {
+    float: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+}
+
+nav.sidebar hr.nav-spacer {
+    height: 20px;
+}
+
+
+nav.sidebar.sidebar-hidden {
+    width: 50px;
+    /* Shrinks the sidebar to exactly the width of the toggle button */
+    height: 70px !important;
+    overflow: hidden;
+}
+
+
+div:has(nav.sidebar.sidebar-hidden) {
+    width: 50px !important;
+    /* Forces the outer container to shrink to match the button */
+    height: 50px !important;
+    overflow: hidden;
+}
+
+
+
+
+
+/* Sidebar old*/
+
+ul.sidebar {
+    padding-inline-start: 0px;
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+}
+
+ul.sidebar a {
+    display: block;
+}
+
+ul.sidebar .drop .down {
+    display: none;
+    min-width: 160px;
+    margin-left: 16px
+}
+
+ul.sidebar li {
+    margin-bottom: 6px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    /* Safari 3.1+ */
+    -moz-user-select: none;
+    /* Firefox 2+ */
+    -ms-user-select: none;
+    /* IE 10+ */
+    user-select: none;
+}
+
+
+ul.sidebar .drop>a::before {
+    content: "\25B6";
+    color: black;
+    display: inline-block;
+    margin-right: 2px;
+}
+
+ul.sidebar .drop>a::before {
+    content: "\25B6";
+}
+
+ul.sidebar .drop.nav-js-active>a::before {
+    content: "\25BC";
+}
+
+div.drop div.down,
+drop down {
+    display: none;
+}
+
+div.drop.nav-js-active div.down,
+drop.nav-js-active>down {
+    display: block;
+    z-index: 1;
+}
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\buttons.css */
 /* buttons indicate inteactions with external elements */
 button {
@@ -542,37 +1045,77 @@ div.btn {
 div.btn:hover {
     filter: brightness(1.2);
 }
+/* C:\git\mo-hi.github.io\mini apps\myLetters\css\cards.css */
+.card {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+}
+
+.card-actions .btn-pdf,
+.card-actions .btn-props {
+    flex: 1;
+    text-align: center;
+    padding: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 4px; 
+    border: 1px solid #ccc; 
+    color: black;
+    text-decoration: none;
+}
+
+.preview-container {
+    width: 100%;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.preview-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+/* C:\git\mo-hi.github.io\mini apps\myLetters\css\colors.css */
+#id-menubar {
+  --color-nav-bg: var(--color-stone-400);
+  --color-nav-down-bg: initial;
+
+  --color-nav-font: black;
+
+  --color-nav-btn-bg: initial;
+  --color-nav-btn-font: initial;
+}
+
+#id-sidebar {
+  --color-nav-bg: var(--color-slate-300);
+  --color-nav-down-bg: var(--color-slate-200);
+
+  --color-nav-font: black;
+
+  --color-nav-btn-bg: initial;
+  --color-nav-btn-font: initial;
+}
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\root.css */
         body {
             background-color: var(--color-gray-50);
             color: var(--color-gray-900);
         }
 
-        #id-menubar,
-        #id-menubar a {
-            background-color: var(--color-stone-400);
-            color: var(--color-stone-800);
-            font-size: 18px;
-            font-weight: 500;
-        }
-
-        #id-sidebar,
-        #id-sidebar a {
-            background-color: var(--color-slate-300);
-            color: var(--color-slate-800);
-            font-size: 18px;
-            font-weight: 500;
-        }
-
-
-        #id-sidebar a:hover,
-        #id-menubar a:hover {
-            filter: brightness(1.6);
-        }
-
-        nav hr.nav-divider {
-            background-color: var(--color-gray-900);
-        }
 
         .card.active {
             border: 2px solid var(--color-cyan-800);
@@ -838,232 +1381,29 @@ nav.sidebar hr.nav-spacer {
         border-radius: 4px;
         margin-top: 10px;
     }
-/* C:\git\mo-hi.github.io\mini apps\myLetters\css\cards.css */
-.card {
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s, box-shadow 0.2s;
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
+/* C:\git\mo-hi.github.io\mini apps\myLetters\css\navPlus.css */
+:root {
+    --color-nav-bg: initial;
+    --color-nav-down-bg: initial;
+
+    --color-nav-font: initial;
+
+    --color-nav-btn-bg: initial;
+    --color-nav-btn-font: initial;
 }
 
-.card-actions {
-    margin-top: 10px;
-    display: flex;
-    gap: 8px;
+nav>div.sidebar-top>div.drop>a {
+    color: var(--color-nav-font);
+    background-color: var(--color-nav-bg);
 }
 
-.card-actions .btn-pdf,
-.card-actions .btn-props {
-    flex: 1;
-    text-align: center;
-    padding: 4px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    border-radius: 4px; 
-    border: 1px solid #ccc; 
-    color: black;
-    text-decoration: none;
+nav div.drop>div.down>a {
+    color: var(--color-nav-font);
+    background-color: var(--color-nav-down-bg);
 }
 
-.preview-container {
-    width: 100%;
-    height: 120px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-.preview-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-/* C:\git\mo-hi.github.io\mini apps\myLetters\css\nav-copy.css */
-/* Navigation Bar Styles */
-div:has(nav) {
-  display: block;
-  padding: 0;
-}
-
-nav {
-  display: flex;
-  align-items: center; /* richtet alle Elemente auf gleicher vertikaler Höhe aus */
-  flex-wrap: wrap;     /* erlaubt Umbruch bei zu wenig Platz, falls gewünscht */
-  padding: 0;
-  /* overflow: hidden; -> bei Dropdowns/Menüs ggf. weglassen oder auf overflow-x: clip ändern, damit Popups nicht abgeschnitten werden */
-}
-
-nav > a,
-nav > div{
-  display: inline-flex; /* oder flex, falls innen zentriert werden soll */
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
-  font: inherit;
-  box-sizing: border-box;
-}
-
-/* override when parent has class multi-nav */
-.nav-multi nav {
-    display: flex;
-    align-items: center;
-    overflow: visible;
-    /* Required so dropdowns don't get cut off! */
-    height: 100%;
-    /* Ensure it fills the parent bar height */
-}
-
-nav.nav-style-arrow-C div.drop>a::after {
-    content: " \25BC";
-}
-
-nav.nav-style-arrow-D div.drop>a::after {
-    content: " \25BD";
-}
-
-nav.nav-style-arrow-E div.drop>a::after {
-    content: "\25BE";
-}
-
-/* a is flex containter, space between "text" and "arrow" */
-.sidebar.nav-style-arrow-C div.drop>a,
-.sidebar.nav-style-arrow-D div.drop>a,
-.sidebar.nav-style-arrow-E div.drop>a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    /* Pushes the text left, arrow right */
-    width: 100%;
-    /* Ensures the link takes up the full sidebar width */
-}
-
-/* Pushes the arrow to the far right */
-.sidebar.nav-style-arrow-C div.drop>a::after,
-.sidebar.nav-style-arrow-D div.drop>a::after,
-.sidebar.nav-style-arrow-E div.drop>a::after {
-    margin-left: auto;
-}
-
-nav div.drop>div.down {
-    display: none;
-    position: absolute;
-    min-width: 160px;
-    z-index: 1;
-}
-
-nav div.drop>div.down a {
-    padding: 12px 16px;
-    text-decoration: none;
-    display: block;
-    text-align: left;
-}
-
-nav div.drop.hover-toggle:hover div.down {
-    display: block;
-}
-
-nav>info {
-    position: static;
-    display: inline-block;
-    text-align: center;
-    padding: 14px 16px;
-}
-
-
-
-
-nav hr.nav-divider {
-    display: inline-block;
-    float: left;
-    border: none;
-    opacity: 0.15;
-    /* Clean, subtle overlay line */
-    margin: 0 10px;
-    /* Default horizontal gap for navbar */
-    width: 2px;
-    /* In a standard horizontal navbar, it's a vertical line */
-}
-
-nav hr.nav-divider {
-    height: 46.5px;
-}
-
-.nav-compact nav hr.nav-divider {
-    height: 38.4px;
-}
-
-.nav-slim nav hr.nav-divider {
-    height: 28.4px;
-}
-
-nav hr.nav-spacer {
-    display: inline-block;
-    float: left;
-    border: none;
-    background: transparent;
-    /* Strips the default divider line color */
-    opacity: 0;
-    /* Ensures it is completely invisible */
-    height: 1px;
-    margin: 0;
-    /* Reset divider margins */
-    pointer-events: none;
-}
-
-nav hr.nav-spacer {
-    width: 60px;
-}
-
-
-/* ==========================================
-   Mobile Navbar
-   ========================================== */
-
-/* Container styling */
-.mobile-navbar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
-}
-
-/* Flexbox layout for equal distribution */
-.mobile-navbar nav {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    height: 60px;
-}
-
-/* Individual tab styling */
-.mobile-navbar nav a {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex: 1;
-    height: 100%;
-    text-decoration: none;
-    font-family: sans-serif;
-    font-size: 14px;
-
-    /* Smooth transition for active/hover states */
-    transition: background-color 0.2s ease, color 0.2s ease;
-
-    /* Touch target padding for mobile usability */
-    padding: 8px 0;
-}
-
-.mobile-navbar nav a:active {
-    transform: translateY(1px);
+nav a:hover {
+    filter: brightness(1.6);
 }
 
 </style>
@@ -1097,22 +1437,11 @@ nav hr.nav-spacer {
 
     <div class="flex-col">
         <div id="id-menubar" style="width:100%;">
-            <nav style="display: flex">
-    <!-- 0 (flex-grow): Das Element wächst nicht über die angegebene Breite hinaus.
-    0 (flex-shrink): Das Element wird bei wenig Platz nicht schmaler gequetscht
-    10% / 70% (flex-basis): Die exakte Zielbreite. -->
-    <div style="flex: 0 0 10%;">
-        BRIEF ARCHIV
+            <nav style="display: flex;">
+    <div style="flex: 0 0 10%; display: flex; justify-content: center; align-items: center; background: var(--color-stone-600); color: white;">
+        DOKUMENTE
     </div>
-    <div style="flex: 0 0 70%; display: flex; justify-content: flex-start;">
-        <div id="id-menubar-buttons" style="flex: 0 0 30%;display: flex; gap: 8px;">
-            <div class="btn"  style="--btn-color: var(--color-green-600); " onclick="renderTexteditor()">Texteditor</div>
-        </div>
-        <div id="id-menubar-message" style="flex: 1">
-
-        </div>
-    </div>
-    <div style="flex: 1; display: flex; gap:12px;"> 
+    <div style="flex: 1; padding: 10px 15px; display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
         <button type="button" onclick="LadeDaten()">Lade Daten</button>
         <button type="button" onclick="SpeichereDaten()" class="not-available">Speichere Daten</button>
     </div>
@@ -1121,18 +1450,13 @@ nav hr.nav-spacer {
         <div class="flex-row">
             <div id="id-sidebar" style="width:10%">
                 <nav class="sidebar nav-style-arrow-E">
-    <hr class="nav-spacer">
-    
-    <hr class="nav-divider">
-    <hr class="nav-spacer">
-    <a href="javascript:void(0);" onclick="showSubset(this)">Alle Briefe</a>
-    <a href="javascript:void(0);" onclick="showSubset(this)">2024</a>
-    <a href="javascript:void(0);" onclick="showSubset(this)">2025</a>
-    <a href="javascript:void(0);" onclick="showSubset(this)">2026</a>
+    <div class="sidebar-top">
+        <!-- filled via renderSidebar.js -->
+    </div>
 
     <div class="sidebar-bottom">
-        <button type="button">Einstellungen</button>
-        <button type="button">Logout</button>
+        <div id="id-btn-texteditor" class="btn" style="--btn-color: var(--color-green-600);" onclick="renderTexteditor()">Texteditor</div>
+        <div class="btn" style="--btn-color: var(--color-green-600);" onclick="">Einstellungen</div>
     </div>
 </nav>
             </div>
@@ -1157,7 +1481,7 @@ nav hr.nav-spacer {
 
 
     <script src="../../basis/js/b.js"></script>
-    <script src="../../navbar/js/nav.js"></script>
+    <script src="../../navbar/js/navAI.js"></script>
 
     <script>
         function showSubset(element) {
@@ -1204,6 +1528,8 @@ async function LadeDaten() {
     });
 
     renderBriefe(MEINE_BRIEFE);
+    renderSidebar();
+    clsNav.Init();    
     clsMENU.showMessage(`File loaded: ${filePointer.name}!  Content ${MEINE_BRIEFE.length} letters.`);
     saveButton.classList.remove("not-available");
 }
@@ -1295,6 +1621,58 @@ function fieldHTMLToJSON(fieldHTML) {
             return fieldHTML;
     }
 }
+function renderTexteditor() {
+    if (TEXTEDITOR_OPEN) {
+        closeTexteditor();
+    } else {
+        openTexteditor();
+    }
+}
+
+function closeTexteditor() {
+    TEXTEDITOR_OPEN = false;
+    document.getElementById('id-content-content').innerHTML = REMEMBERED_CONTENT;
+    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
+    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
+}
+
+function openTexteditor() {
+    TEXTEDITOR_OPEN = true;
+    REMEMBERED_CONTENT = document.getElementById('id-content-content').innerHTML;
+    let content = document.getElementById('id-content-content');
+    let editorWrapper = document.getElementById('texteditor-wrapper');
+    if (editorWrapper) return;
+
+    content.innerHTML = ''; // Vorherigen Inhalt leeren
+    content.style = 'height: 90vh;';
+
+    editorWrapper = document.createElement('div');
+    editorWrapper.id = 'texteditor-wrapper';
+    editorWrapper.style.display = 'flex';
+    editorWrapper.style.flexDirection = 'column';
+    editorWrapper.style.height = 'calc(100% - 90px)';
+
+    const textarea = document.createElement('textarea');
+    textarea.id = 'briefe-json-editor';
+    textarea.style.width = '100%';
+    textarea.style.flex = '1';
+    textarea.style.minHeight = '420px';
+    textarea.style.padding = '14px';
+    textarea.style.fontFamily = 'Consolas, Monaco, "Courier New", monospace';
+    textarea.style.fontSize = '14px';
+    textarea.style.lineHeight = '1.5';
+    textarea.style.boxSizing = 'border-box';
+    textarea.style.resize = 'vertical';
+
+    editorWrapper.appendChild(textarea);
+    content.appendChild(editorWrapper);
+
+    // Aktuellen Stand von MEINE_BRIEFE einsetzen
+    textarea.value = JSON.stringify(MEINE_BRIEFE ?? [], null, 2);
+
+    document.getElementById('id-btn-texteditor').innerText = 'Close Texteditor';
+    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-red-600)');
+}
 class clsCONTENT {
     constructor() {
         // Initialize content-related properties here
@@ -1346,10 +1724,14 @@ clsMENU.showMessage = function(message) {
     }
 }
 
+
 var MEINE_BRIEFE = [];
 
 // list indexes of Briefe that have been changed, e. g. [0, 2, 5]
 var Briefe_Changed = []
+
+var TEXTEDITOR_OPEN = false;
+var REMEMBERED_CONTENT = null
 function renderBriefe(briefe) {
     const content = document.getElementById('id-content-content');
     content.innerHTML = ''; // Vorherigen Inhalt leeren
@@ -1520,77 +1902,37 @@ function renderProperties(brief) {
 
     propertiesContent.innerHTML = html;
 }
-function renderTexteditor() {
-    let content = document.getElementById('id-content-content');
-    let editorWrapper = document.getElementById('texteditor-wrapper');
-    if (editorWrapper) return;
+function renderSidebar() {
+    const sidebar = document.querySelector('.sidebar-top');
+    if (!sidebar) return;
 
-    content.innerHTML = ''; // Vorherigen Inhalt leeren
-    content.style = 'height: 90vh;';
+    const sidebearcategories = [
+        {
+            name: "Year",
+            children: [
+                { name: "2024" },
+                { name: "2025" },
+                { name: "2026" }
+            ]
+        },
+        {
+            name: "Path",
+            children: [
+                { name: "Inbox" },
+                { name: "Sent" },
+                { name: "Drafts" }
+            ]
+        }
+    ];
 
-    // Editor-Container beim ersten Klick erzeugen
-    if (!editorWrapper) {
-        editorWrapper = document.createElement('div');
-        editorWrapper.id = 'texteditor-wrapper';
-        editorWrapper.style.display = 'flex';
-        editorWrapper.style.flexDirection = 'column';
-        editorWrapper.style.gap = '12px';
-        editorWrapper.style.height = 'calc(100% - 90px)';
-
-        const textarea = document.createElement('textarea');
-        textarea.id = 'briefe-json-editor';
-        textarea.style.width = '100%';
-        textarea.style.flex = '1';
-        textarea.style.minHeight = '420px';
-        textarea.style.padding = '14px';
-        textarea.style.fontFamily = 'Consolas, Monaco, "Courier New", monospace';
-        textarea.style.fontSize = '14px';
-        textarea.style.lineHeight = '1.5';
-        textarea.style.boxSizing = 'border-box';
-        textarea.style.resize = 'vertical';
-
-        const actions = document.createElement('div');
-        actions.style.display = 'flex';
-        actions.style.gap = '10px';
-
-        const applyBtn = document.createElement('button');
-        applyBtn.type = 'button';
-        applyBtn.textContent = 'In MEINE_BRIEFE übernehmen';
-        applyBtn.onclick = () => {
-            try {
-                const parsed = JSON.parse(textarea.value);
-                if (!Array.isArray(parsed)) {
-                    throw new Error('JSON muss ein Array sein.');
-                }
-                MEINE_BRIEFE = parsed.map((brief, idx) => ({ ...brief, index: idx }));
-                editorWrapper.style.display = 'none';
-                if (content) content.style.display = '';
-                renderBriefe(MEINE_BRIEFE);
-                if (window.clsMENU?.showMessage) {
-                    clsMENU.showMessage('Texteditor-Änderungen in MEINE_BRIEFE übernommen.');
-                }
-            } catch (err) {
-                alert('Ungültiges JSON: ' + err.message);
-            }
-        };
-
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.textContent = 'Schließen';
-        closeBtn.onclick = () => {
-            editorWrapper.style.display = 'none';
-            if (content) content.style.display = '';
-        };
-
-        actions.append(applyBtn, closeBtn);
-        editorWrapper.append(textarea, actions);
-        content.appendChild(editorWrapper);
-    }
-
-    // Immer den aktuellen Stand von MEINE_BRIEFE einsetzen
-    const textarea = document.getElementById('briefe-json-editor');
-    textarea.value = JSON.stringify(MEINE_BRIEFE ?? [], null, 2);
-    editorWrapper.style.display = 'flex';
+    // Befüllt die Sidebar und aktiviert automatisch die Dropdown-Klicks
+    clsNav.CreateSidebar(sidebar, sidebearcategories, {
+        clear: true,
+        onItemClick: (category, event) => {
+            // Optional: Hier kannst du direkt reagieren, wenn z. B. "2025" oder "Inbox" geklickt wird
+            console.log('Ausgewählt:', category.name);
+        }
+    });
 }
 
 </script>

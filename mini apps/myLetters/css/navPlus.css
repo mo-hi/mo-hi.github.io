@@ -1,0 +1,23 @@
+:root {
+    --color-nav-bg: initial;
+    --color-nav-down-bg: initial;
+
+    --color-nav-font: initial;
+
+    --color-nav-btn-bg: initial;
+    --color-nav-btn-font: initial;
+}
+
+nav>div.sidebar-top>div.drop>a {
+    color: var(--color-nav-font);
+    background-color: var(--color-nav-bg);
+}
+
+nav div.drop>div.down>a {
+    color: var(--color-nav-font);
+    background-color: var(--color-nav-down-bg);
+}
+
+nav a:hover {
+    filter: brightness(1.6);
+}

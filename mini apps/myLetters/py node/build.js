@@ -21,29 +21,33 @@ const svgFolderPath = path.join(__dirname, '../svg/svgs');
 
 //css
 const cssPaths = [
-        'C:/git/mo-hi.github.io/basis/css/colors.css',
-        'C:/git/mo-hi.github.io/basis/css/buttons.css',
-        path.join(__dirname, '../css/buttons.css'),
-        path.join(__dirname, '../css/root.css'),
-        path.join(__dirname, '../css/layout.css'),
-        path.join(__dirname, '../css/style.css'),
-        path.join(__dirname, '../css/sidebar.css'),
-        path.join(__dirname, '../css/properties.css'),
-        path.join(__dirname, '../css/cards.css'),
-        path.join(__dirname, '../css/nav-copy.css')
-    ]
+    'C:/git/mo-hi.github.io/basis/css/colors.css',
+    'C:/git/mo-hi.github.io/basis/css/buttons.css',
+    'C:/git/mo-hi.github.io/navbar/css/nav.css',
+    path.join(__dirname, '../css/buttons.css'),
+    path.join(__dirname, '../css/cards.css'),
+    path.join(__dirname, '../css/colors.css'),
+    path.join(__dirname, '../css/root.css'),
+    path.join(__dirname, '../css/layout.css'),
+    path.join(__dirname, '../css/style.css'),
+    path.join(__dirname, '../css/sidebar.css'),
+    path.join(__dirname, '../css/properties.css'),
+
+    path.join(__dirname, '../css/navPlus.css')
+]
 
 // js
 const jsPaths = [
     path.join(__dirname, '../js/buttons content.js'),
     path.join(__dirname, '../js/buttons menu.js'),
     path.join(__dirname, '../js/buttons properties.js'),
+    path.join(__dirname, '../js/buttons sidebar.js'),
     path.join(__dirname, '../js/clsCONTENT.js'),
     path.join(__dirname, '../js/clsMENU.js'),
     path.join(__dirname, '../js/global.js'),
     path.join(__dirname, '../js/renderLetters.js'),
     path.join(__dirname, '../js/renderProperties.js'),
-    path.join(__dirname, '../js/renderTexteditor.js'),
+    path.join(__dirname, '../js/renderSidebar.js'),
 ]
 
 const PURGECSS_ACTIVE = false
@@ -79,7 +83,7 @@ try {
     let cssString = '';
 
     for (let path of cssPaths) {
-        cssString += `/* ${path} */\n`; 
+        cssString += `/* ${path} */\n`;
         cssString += fs.readFileSync(path, 'utf8') + '\n';
     }
 

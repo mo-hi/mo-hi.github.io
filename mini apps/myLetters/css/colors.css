@@ -1,16 +1,19 @@
-:root {
-  --menubar-bg: #1e293b;
-  --menubar-text: #f8fafc;
-  --sidebar-bg: #f1f5f9;
-  --sidebar-text: #0f172a;
-}
-
 #id-menubar {
-  background-color: var(--menubar-bg);
-  color: var(--menubar-text);
+  --color-nav-bg: var(--color-stone-400);
+  --color-nav-down-bg: initial;
+
+  --color-nav-font: black;
+
+  --color-nav-btn-bg: initial;
+  --color-nav-btn-font: initial;
 }
 
 #id-sidebar {
-  background-color: var(--sidebar-bg);
-  color: var(--sidebar-text);
+  --color-nav-bg: var(--color-slate-300);
+  --color-nav-down-bg: var(--color-slate-200);
+
+  --color-nav-font: black;
+
+  --color-nav-btn-bg: initial;
+  --color-nav-btn-font: initial;
 }

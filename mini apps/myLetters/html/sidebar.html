@@ -1,15 +1,10 @@
 <nav class="sidebar nav-style-arrow-E">
-    <hr class="nav-spacer">
-    
-    <hr class="nav-divider">
-    <hr class="nav-spacer">
-    <a href="javascript:void(0);" onclick="showSubset(this)">Alle Briefe</a>
-    <a href="javascript:void(0);" onclick="showSubset(this)">2024</a>
-    <a href="javascript:void(0);" onclick="showSubset(this)">2025</a>
-    <a href="javascript:void(0);" onclick="showSubset(this)">2026</a>
+    <div class="sidebar-top">
+        <!-- filled via renderSidebar.js -->
+    </div>
 
     <div class="sidebar-bottom">
-        <button type="button">Einstellungen</button>
-        <button type="button">Logout</button>
+        <div id="id-btn-texteditor" class="btn" style="--btn-color: var(--color-green-600);" onclick="renderTexteditor()">Texteditor</div>
+        <div class="btn" style="--btn-color: var(--color-green-600);" onclick="">Einstellungen</div>
     </div>
 </nav>

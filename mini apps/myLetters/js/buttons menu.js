@@ -18,6 +18,8 @@ async function LadeDaten() {
     });
 
     renderBriefe(MEINE_BRIEFE);
+    renderSidebar();
+    clsNav.Init();    
     clsMENU.showMessage(`File loaded: ${filePointer.name}!  Content ${MEINE_BRIEFE.length} letters.`);
     saveButton.classList.remove("not-available");
 }
