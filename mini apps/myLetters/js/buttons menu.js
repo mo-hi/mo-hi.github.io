@@ -42,3 +42,24 @@ async function SpeichereDaten() {
 
     clsMENU.showMessage(`File saved: ${filePointer.name}`);
 }
+
+function renderTexteditor() {
+    if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
+        closeTexteditor();
+        PAGE_MODUS = PAGE_MODI.DOCUMENTS;
+    } else {
+        openTexteditor();
+        PAGE_MODUS = PAGE_MODI.TEXTEDITOR;
+    }
+
+    renderSidebar();
+    renderContent();
+    renderProperties();
+}
+
+function closeTexteditor() {
+    TEXTEDITOR_OPEN = false;
+    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
+    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
+    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
+}

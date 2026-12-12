@@ -37,21 +37,6 @@
     <script src="../../basis/js/b.js"></script>
     <script src="../../navbar/js/navAI.js"></script>
 
-    <script>
-        function showSubset(element) {
-            if (element.textContent.trim() === 'Alle Briefe') {
-                document.querySelector('header span').textContent = "Alle"
-                renderBriefe(MEINE_BRIEFE);
-                return;
-            }
-
-            document.querySelector('header span').textContent = element.textContent.trim();
-            let subSet = MEINE_BRIEFE.filter(brief => brief.year === element.textContent.trim());
-            renderBriefe(subSet);
-        }
-
-    </script>
-
     <!-- PLACEHOLDER JS NODE JS-->
 </body>
 

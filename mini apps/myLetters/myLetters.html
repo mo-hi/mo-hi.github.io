@@ -503,6 +503,70 @@
     font-size: 0px;
     border-radius: 2px;
 }
+/* C:/git/mo-hi.github.io/basis/css/popup.css */
+/* PoUp Container covers the entire viewport. is initially hidden */
+.popup-container {
+  /* Initially hidden and transparent */
+  display: flex; /* Keep flex to center content */
+  opacity: 0;
+  visibility: hidden; /* Hide from screen readers and interaction when closed */
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out; /* Smooth transition */
+
+  position: fixed; /* Stay in place even when scrolling */
+  z-index: 1000; /* High z-index to ensure it's on top */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+  backdrop-filter: blur(5px); /* Optional: Blurs background */
+  -webkit-backdrop-filter: blur(5px); /* For Safari */
+  justify-content: center; /* Center horizontally */
+  align-items: center; /* Center vertically */
+}
+.popup-container.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* actual popup */
+.popup-content {
+  background-color: #fefefe;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%; /* Could be responsive */
+  max-width: 500px; /* Max width for larger screens */
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2), 0 6px 20px 0 rgba(0,0,0,0.19);
+  border-radius: 8px;
+  position: relative; /* Needed for close button positioning */
+  transform: translateY(20px); /* Start slightly off-position */
+  transition: transform 0.3s ease-out; /* Smooth slide-in effect */
+}
+
+/* When the popup is active, content slides into place */
+.popup-container.active .popup-content {
+  transform: translateY(0);
+}
+
+/* Close button */
+.popup-close-button {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  cursor: pointer;
+  transition: color 0.2s; /* Smooth color change on hover */
+}
+
+.popup-close-button:hover,
+.popup-close-button:focus {
+  color: black;
+  text-decoration: none;
+}
 /* C:/git/mo-hi.github.io/navbar/css/nav.css */
 :root {
     --color-nav-bg: #343a40;
@@ -1085,7 +1149,7 @@ div.btn:hover {
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\colors.css */
 #id-menubar {
   --color-nav-bg: var(--color-stone-400);
-  --color-nav-down-bg: initial;
+  --color-nav-down-bg: var(--color-stone-300);
 
   --color-nav-font: black;
 
@@ -1410,7 +1474,7 @@ nav.sidebar hr.nav-spacer {
     --color-nav-btn-font: initial;
 }
 
-nav>div.sidebar-top>div.drop>a {
+nav>div.sidebar-top>div.drop>a, nav>div.sidebar-top>a {
     color: var(--color-nav-font);
     background-color: var(--color-nav-bg);
 }
@@ -1456,8 +1520,12 @@ nav a:hover {
     <div class="flex-col">
         <div id="id-menubar" style="width:100%;">
             <nav style="display: flex;">
-    <div style="flex: 0 0 10%; display: flex; justify-content: center; align-items: center; background: var(--color-stone-600); color: white;">
+    <div
+        style="flex: 0 0 10%; display: flex; justify-content: center; align-items: center; background: var(--color-stone-600); color: white;">
         DOKUMENTE
+    </div>
+    <div style="flex: 50%; padding: 10px 15px; display: flex; justify-content: flex-start; align-items: center; gap: 12px;">
+         <div id="id-btn-texteditor" class="btn" style="--btn-color: var(--color-green-600);" onclick="renderTexteditor()">Texteditor</div>
     </div>
     <div style="flex: 1; padding: 10px 15px; display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
         <button type="button" onclick="LadeDaten()">Lade Daten</button>
@@ -1473,8 +1541,8 @@ nav a:hover {
     </div>
 
     <div class="sidebar-bottom">
-        <div id="id-btn-texteditor" class="btn" style="--btn-color: var(--color-green-600);" onclick="renderTexteditor()">Texteditor</div>
-        <div class="btn" style="--btn-color: var(--color-green-600);" onclick="">Einstellungen</div>
+        <!-- <div id="id-btn-texteditor" class="btn" style="--btn-color: var(--color-green-600);" onclick="renderTexteditor()">Texteditor</div> -->
+        <div class="btn" style="--btn-color: var(--color-neutral-600);" onclick="">Einstellungen</div>
     </div>
 </nav>
             </div>
@@ -1494,7 +1562,7 @@ nav a:hover {
 </div>
 
 <div id="id-properties-content">
-
+    <!-- automatically rendered properties will appear here -->
 </div>
             </div>
         </div>
@@ -1505,21 +1573,169 @@ nav a:hover {
     <script src="../../navbar/js/navAI.js"></script>
 
     <script>
-        function showSubset(element) {
-            if (element.textContent.trim() === 'Alle Briefe') {
-                document.querySelector('header span').textContent = "Alle"
-                renderBriefe(MEINE_BRIEFE);
-                return;
-            }
+/**
+creates a pop-up window with a header and message. The pop-up can be closed by clicking the close button, clicking outside the pop-up, or pressing the Escape key.
+*/
+clsBasis.popup = function (header, message) {
+    if (header === undefined) header = "Pop-up";
+    if (message === undefined) message = "This is a pop-up message.";
 
-            document.querySelector('header span').textContent = element.textContent.trim();
-            let subSet = MEINE_BRIEFE.filter(brief => brief.year === element.textContent.trim());
-            renderBriefe(subSet);
+    const popup = document.createElement("div");
+    popup.id = "myPopup";
+    popup.className = "popup-container";
+    popup.innerHTML = `
+            <div class="popup-content">
+                <span class="popup-close-button">&times;</span>
+                <h2>${header}</h2>
+                <p>${message}</p>
+            </div>
+        `;
+    document.body.appendChild(popup);
+    popup.classList.add("active");
+
+    const popupContainer = document.getElementById("myPopup");
+    const popupCloseButton = popupContainer.querySelector(".popup-close-button");
+
+    const closePopup = () => {
+        popup.classList.remove("active");
+        popupContainer.removeEventListener("click", handlePopupClick);
+        document.removeEventListener("keydown", handleEscKey);
+        setTimeout(() => popup.remove(), 300);
+    };
+
+    const handlePopupClick = (event) => {
+        if (event.target === popupContainer || event.target === popupCloseButton) {
+            closePopup();
         }
+    };
 
-    </script>
+    const handleEscKey = (event) => {
+        if (event.key === "Escape") {
+            closePopup();
+        }
+    };
 
-    <script>
+    popupContainer.addEventListener("click", handlePopupClick);
+    document.addEventListener("keydown", handleEscKey);
+}
+
+clsBasis.userInput = function (header, message, callback) {
+    if (header === undefined) header = "User Input";
+    if (message === undefined) message = "Please provide input:";
+
+    const popup = document.createElement("div");
+    popup.id = "userInputPopup";
+    popup.className = "popup-container";
+    popup.innerHTML = `
+            <div class="popup-content">
+                <span class="popup-close-button">&times;</span>
+                <h2>${header}</h2>
+                <p>${message}</p>
+                <input type="text" id="userInputField">
+                <button id="userInputSubmit">Submit</button>
+            </div>
+        `;
+    document.body.appendChild(popup);
+    popup.classList.add("active");
+
+    const popupContainer = document.getElementById("userInputPopup");
+    const popupCloseButton = popupContainer.querySelector(".popup-close-button");
+    const userInputField = popupContainer.querySelector("#userInputField");
+    const userInputSubmit = popupContainer.querySelector("#userInputSubmit");
+
+    const closePopup = () => {
+        popup.classList.remove("active");
+        popupContainer.removeEventListener("click", handlePopupClick);
+        document.removeEventListener("keydown", handleEscKey);
+        setTimeout(() => popup.remove(), 300);
+    };
+
+    const handlePopupClick = (event) => {
+        if (event.target === popupContainer || event.target === popupCloseButton) {
+            closePopup();
+        }
+    };
+
+    const handleEscKey = (event) => {
+        if (event.key === "Escape") {
+            closePopup();
+        }
+    };
+
+    const handleSubmit = () => {
+        if (typeof callback === "function") {
+            callback(userInputField.value);
+        }
+        closePopup();
+    };
+
+    popupContainer.addEventListener("click", handlePopupClick);
+    document.addEventListener("keydown", handleEscKey);
+    userInputSubmit.addEventListener("click", handleSubmit);
+};
+
+clsBasis.confirm = function (header, message, callback) {
+    if (header === undefined) header = "Confirm";
+    if (message === undefined) message = "Are you sure?";
+
+    const popup = document.createElement("div");
+    popup.id = "confirmPopup";
+    popup.className = "popup-container";
+    popup.innerHTML = `
+            <div class="popup-content">
+                <span class="popup-close-button">&times;</span>
+                <h2>${header}</h2>
+                <p>${message}</p>
+                <button id="confirmYes">Yes</button>
+                <button id="confirmNo">No</button>
+            </div>
+        `;
+    document.body.appendChild(popup);
+    popup.classList.add("active");
+
+    const popupContainer = document.getElementById("confirmPopup");
+    const popupCloseButton = popupContainer.querySelector(".popup-close-button");
+    const confirmYes = popupContainer.querySelector("#confirmYes");
+    const confirmNo = popupContainer.querySelector("#confirmNo");
+
+    const closePopup = () => {
+        popup.classList.remove("active");
+        popupContainer.removeEventListener("click", handlePopupClick);
+        document.removeEventListener("keydown", handleEscKey);
+        setTimeout(() => popup.remove(), 300);
+    };
+
+    const handlePopupClick = (event) => {
+        if (event.target === popupContainer || event.target === popupCloseButton) {
+            closePopup();
+        }
+    };
+
+    const handleEscKey = (event) => {
+        if (event.key === "Escape") {
+            closePopup();
+        }
+    };
+
+    const handleYes = () => {
+        if (typeof callback === "function") {
+            callback(true);
+        }
+        closePopup();
+    };
+
+    const handleNo = () => {
+        if (typeof callback === "function") {
+            callback(false);
+        }
+        closePopup();
+    };
+
+    popupContainer.addEventListener("click", handlePopupClick);
+    document.addEventListener("keydown", handleEscKey);
+    confirmYes.addEventListener("click", handleYes);
+    confirmNo.addEventListener("click", handleNo);
+};
 
 function openProperties(brief, card) {
     ACTIVE_BRIEF = brief;
@@ -1573,6 +1789,27 @@ async function SpeichereDaten() {
 
     clsMENU.showMessage(`File saved: ${filePointer.name}`);
 }
+
+function renderTexteditor() {
+    if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
+        closeTexteditor();
+        PAGE_MODUS = PAGE_MODI.DOCUMENTS;
+    } else {
+        openTexteditor();
+        PAGE_MODUS = PAGE_MODI.TEXTEDITOR;
+    }
+
+    renderSidebar();
+    renderContent();
+    renderProperties();
+}
+
+function closeTexteditor() {
+    TEXTEDITOR_OPEN = false;
+    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
+    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
+    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
+}
 function saveProperties() {
     const propContainer = document.getElementById('id-properties');
 
@@ -1602,20 +1839,7 @@ function fieldHTMLToJSON(fieldHTML) {
             return fieldHTML;
     }
 }
-function renderTexteditor() {
-    if (TEXTEDITOR_OPEN) {
-        closeTexteditor();
-    } else {
-        openTexteditor();
-    }
-}
 
-function closeTexteditor() {
-    TEXTEDITOR_OPEN = false;
-    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
-    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
-    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
-}
 
 function openTexteditor() {
     TEXTEDITOR_OPEN = true;
@@ -1704,16 +1928,25 @@ clsMENU.showMessage = function(message) {
     }
 }
 
+const PAGE_MODI = Object.freeze({
+    DOCUMENTS: 'documents',
+    TEXTEDITOR: 'texteditor'
+});
+
+var PAGE_MODUS = PAGE_MODI.DOCUMENTS
 
 var MEINE_BRIEFE = [];
 
 // list indexes of Briefe that have been changed, e. g. [0, 2, 5]
 var Briefe_Changed = []
 
+
 var ACTIVE_BRIEF = null
 
 var TEXTEDITOR_OPEN = false;
 var REMEMBERED_CONTENT = null
+
+
 function renderBriefe(briefe) {
     const content = document.getElementById('id-content-content');
     content.innerHTML = ''; // Vorherigen Inhalt leeren
@@ -1724,17 +1957,6 @@ function renderBriefe(briefe) {
     if (briefe.length === 0) {
         grid.innerHTML = '<div class="empty-state">Keine Dokumente in der JSON gefunden.</div>';
         return;
-    }
-
-    // Kleine Hilfsfunktion, um Kategorien automatisch auf deine CSS-Klassen zu mappen
-    function getCategoryClass(kategorie) {
-        if (!kategorie) return '';
-        const kat = kategorie.toLowerCase();
-        if (kat.includes('mahnung') || kat.includes('wichtig')) return 'is-danger';
-        if (kat.includes('rechnung') || kat.includes('finanz')) return 'is-success';
-        if (kat.includes('versicherung') || kat.includes('vertrag')) return 'is-purple';
-        if (kat.includes('info') || kat.includes('werbung')) return 'is-warning';
-        return ''; // Fallback (nutzt das Standard-Blau)
     }
 
     briefe.forEach((brief) => {
@@ -1748,12 +1970,9 @@ function renderBriefe(briefe) {
             card.classList.add('changed');
         }
 
-        // Bestimme die Farb-Klasse anhand der Kategorie
-        const colorClass = getCategoryClass(brief.kategorie);
-
         card.innerHTML = `
             <div class="preview-container">
-                <svg class="svg-brief ${colorClass}" width="80" height="100">
+                <svg class="svg-brief" width="80" height="100">
                     <use href="#icon-brief" />
                 </svg>
             </div>
@@ -1844,28 +2063,25 @@ function isIgnoreKey(key) {
  * @param {Object} brief - The brief/file object containing properties
  * @returns {string} HTML string with all properties rendered
  */
-function renderProperties(brief) {
+function renderProperties() {
     const propertiesContent = document.getElementById('id-properties-content');
+    propertiesContent.innerHTML = '';
+
     const openBrief = document.getElementById('open-brief');
-    propertiesContent.innerHTML = ''; // Vorherigen Inhalt leeren
+    openBrief.hidden = true;
+    openBrief.removeAttribute('href');
 
-    if (!brief || typeof brief !== 'object') {
-        openBrief.hidden = true;
-        openBrief.removeAttribute('href');
-        return '<p>No data available</p>';
+    if (!ACTIVE_BRIEF || typeof ACTIVE_BRIEF !== 'object' || !Object.keys(ACTIVE_BRIEF).includes('pfad')) {
+        return;
     }
 
-    openBrief.hidden = !brief.pfad;
-    if (brief.pfad) {
-        openBrief.setAttribute('href', brief.pfad);
-    } else {
-        openBrief.removeAttribute('href');
-    }
+    openBrief.hidden = false;
+    openBrief.setAttribute('href', ACTIVE_BRIEF.pfad);
 
     let html = '';
 
     // Iterate through all properties of the brief object
-    for (const [key, value] of Object.entries(brief)) {
+    for (const [key, value] of Object.entries(ACTIVE_BRIEF)) {
         if (isIgnoreKey(key)) continue;
 
         const rows = getRowsForProperty(key);
@@ -1906,18 +2122,76 @@ function getSidebarCategories(briefe) {
     }));
 }
 
+function generateKeyOptions(briefe) {
+    const keys = new Set();
+    briefe.forEach(brief => {
+        Object.keys(brief).forEach(key => keys.add(key));
+    });
+    return [
+        { name: "+ add" },
+        ...["✎ rename", "× delete"].map(name => ({
+            name,
+            children: Array.from(keys, key => ({ name: key }))
+        }))
+    ];
+}
+
+function SidebarItemClick(category, event) {
+    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
+        console.log('Ausgewählt:', category.name);
+    }
+
+    if (PAGE_MODUS == PAGE_MODI.TEXTEDITOR) {
+        _SidebarItemClick_TextEditor(category, event);
+    }
+}
+
+function _SidebarItemClick_TextEditor(category, event) {
+    if (!event.target.dataset.parent) {
+        if (category.name.endsWith('add')) {
+            clsBasis.userInput("Add Category", "Please enter the new category name:", (input) => {
+                if (input) {
+                    console.log('New category added:', input);
+                }
+            });
+        }
+    } else {
+        if (event.target.dataset.parent.endsWith('rename')) {
+            clsBasis.confirm("Rename Category", "Are you sure you want to rename this category?", (confirmed) => {
+                if (confirmed) {
+                    console.log('Category renamed:', category.name);
+                }
+            });
+        }
+        if (event.target.dataset.parent.endsWith('delete')) {
+            clsBasis.confirm("Delete Category", "Are you sure you want to delete this category?", (confirmed) => {
+                if (confirmed) {
+                    console.log('Category deleted:', category.name);
+                }
+            });
+        }
+    }
+}
+
+
+
 function renderSidebar() {
     const sidebar = document.querySelector('.sidebar-top');
     if (!sidebar) return;
 
-    const sidebearcategories = getSidebarCategories(MEINE_BRIEFE);
+    let sidebearcategories = [];
+    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
+        sidebearcategories = getSidebarCategories(MEINE_BRIEFE);
+    }
+
+    if (PAGE_MODUS == PAGE_MODI.TEXTEDITOR) {
+        sidebearcategories = generateKeyOptions(MEINE_BRIEFE);
+    }
 
     // Befüllt die Sidebar und aktiviert automatisch die Dropdown-Klicks
     clsNav.CreateSidebar(sidebar, sidebearcategories, {
         clear: true,
-        onItemClick: (category, event) => {
-            console.log('Ausgewählt:', category.name);
-        }
+        onItemClick: (category, event) => SidebarItemClick(category, event)
     });
 }
 

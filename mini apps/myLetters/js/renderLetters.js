@@ -10,17 +10,6 @@ function renderBriefe(briefe) {
         return;
     }
 
-    // Kleine Hilfsfunktion, um Kategorien automatisch auf deine CSS-Klassen zu mappen
-    function getCategoryClass(kategorie) {
-        if (!kategorie) return '';
-        const kat = kategorie.toLowerCase();
-        if (kat.includes('mahnung') || kat.includes('wichtig')) return 'is-danger';
-        if (kat.includes('rechnung') || kat.includes('finanz')) return 'is-success';
-        if (kat.includes('versicherung') || kat.includes('vertrag')) return 'is-purple';
-        if (kat.includes('info') || kat.includes('werbung')) return 'is-warning';
-        return ''; // Fallback (nutzt das Standard-Blau)
-    }
-
     briefe.forEach((brief) => {
         const card = document.createElement('div');
         card.className = 'card';
@@ -32,12 +21,9 @@ function renderBriefe(briefe) {
             card.classList.add('changed');
         }
 
-        // Bestimme die Farb-Klasse anhand der Kategorie
-        const colorClass = getCategoryClass(brief.kategorie);
-
         card.innerHTML = `
             <div class="preview-container">
-                <svg class="svg-brief ${colorClass}" width="80" height="100">
+                <svg class="svg-brief" width="80" height="100">
                     <use href="#icon-brief" />
                 </svg>
             </div>

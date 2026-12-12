@@ -1,6 +1,6 @@
 #id-menubar {
   --color-nav-bg: var(--color-stone-400);
-  --color-nav-down-bg: initial;
+  --color-nav-down-bg: var(--color-stone-300);
 
   --color-nav-font: black;
 

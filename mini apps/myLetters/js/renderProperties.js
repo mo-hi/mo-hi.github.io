@@ -18,28 +18,25 @@ function isIgnoreKey(key) {
  * @param {Object} brief - The brief/file object containing properties
  * @returns {string} HTML string with all properties rendered
  */
-function renderProperties(brief) {
+function renderProperties() {
     const propertiesContent = document.getElementById('id-properties-content');
+    propertiesContent.innerHTML = '';
+
     const openBrief = document.getElementById('open-brief');
-    propertiesContent.innerHTML = ''; // Vorherigen Inhalt leeren
+    openBrief.hidden = true;
+    openBrief.removeAttribute('href');
 
-    if (!brief || typeof brief !== 'object') {
-        openBrief.hidden = true;
-        openBrief.removeAttribute('href');
-        return '<p>No data available</p>';
+    if (!ACTIVE_BRIEF || typeof ACTIVE_BRIEF !== 'object' || !Object.keys(ACTIVE_BRIEF).includes('pfad')) {
+        return;
     }
 
-    openBrief.hidden = !brief.pfad;
-    if (brief.pfad) {
-        openBrief.setAttribute('href', brief.pfad);
-    } else {
-        openBrief.removeAttribute('href');
-    }
+    openBrief.hidden = false;
+    openBrief.setAttribute('href', ACTIVE_BRIEF.pfad);
 
     let html = '';
 
     // Iterate through all properties of the brief object
-    for (const [key, value] of Object.entries(brief)) {
+    for (const [key, value] of Object.entries(ACTIVE_BRIEF)) {
         if (isIgnoreKey(key)) continue;
 
         const rows = getRowsForProperty(key);

@@ -1,17 +1,4 @@
-function renderTexteditor() {
-    if (TEXTEDITOR_OPEN) {
-        closeTexteditor();
-    } else {
-        openTexteditor();
-    }
-}
 
-function closeTexteditor() {
-    TEXTEDITOR_OPEN = false;
-    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
-    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
-    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
-}
 
 function openTexteditor() {
     TEXTEDITOR_OPEN = true;

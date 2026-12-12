@@ -8,7 +8,7 @@
     --color-nav-btn-font: initial;
 }
 
-nav>div.sidebar-top>div.drop>a {
+nav>div.sidebar-top>div.drop>a, nav>div.sidebar-top>a {
     color: var(--color-nav-font);
     background-color: var(--color-nav-bg);
 }

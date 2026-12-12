@@ -23,6 +23,7 @@ const svgFolderPath = path.join(__dirname, '../svg/svgs');
 const cssPaths = [
     'C:/git/mo-hi.github.io/basis/css/colors.css',
     'C:/git/mo-hi.github.io/basis/css/buttons.css',
+    'C:/git/mo-hi.github.io/basis/css/popup.css',
     'C:/git/mo-hi.github.io/navbar/css/nav.css',
     path.join(__dirname, '../css/buttons.css'),
     path.join(__dirname, '../css/cards.css'),
@@ -38,6 +39,7 @@ const cssPaths = [
 
 // js
 const jsPaths = [
+    'C:/git/mo-hi.github.io/basis/js/clsBasis_popup.js',
     path.join(__dirname, '../js/buttons content.js'),
     path.join(__dirname, '../js/buttons menu.js'),
     path.join(__dirname, '../js/buttons properties.js'),
