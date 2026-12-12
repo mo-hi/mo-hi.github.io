@@ -1047,33 +1047,25 @@ div.btn:hover {
 }
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\cards.css */
 .card {
+    border: 1px solid var(--color-gray-300);
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     transition: transform 0.2s, box-shadow 0.2s;
     text-decoration: none;
     color: inherit;
     display: flex;
     flex-direction: column;
-}
-
-.card-actions {
-    margin-top: 10px;
-    display: flex;
-    gap: 8px;
-}
-
-.card-actions .btn-pdf,
-.card-actions .btn-props {
-    flex: 1;
-    text-align: center;
-    padding: 4px;
-    font-size: 0.85rem;
     cursor: pointer;
-    border-radius: 4px; 
-    border: 1px solid #ccc; 
-    color: black;
-    text-decoration: none;
+}
+
+.card.active {
+    border: 1px solid var(--color-cyan-800);
+    background-color: var(--color-cyan-50);
+}
+
+.card:focus-visible {
+    outline: 2px solid var(--color-cyan-800);
+    outline-offset: 2px;
 }
 
 .preview-container {
@@ -1110,6 +1102,11 @@ div.btn:hover {
   --color-nav-btn-bg: initial;
   --color-nav-btn-font: initial;
 }
+
+#id-properties {
+  --color-properties-btn-bg: white;
+  --color-properties-btn-font: black;
+}
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\root.css */
         body {
             background-color: var(--color-gray-50);
@@ -1117,10 +1114,7 @@ div.btn:hover {
         }
 
 
-        .card.active {
-            border: 2px solid var(--color-cyan-800);
-            background-color: var(--color-cyan-50);
-        }
+
 
 
         #id-properties {
@@ -1174,7 +1168,7 @@ body {
 }
 
 #id-content {
-    height: 100%;
+    height: 92vh;
     min-height: 0;     /* WICHTIG: Verhindert, dass das Flex-Element vom Inhalt aufgeblasen wird */
     overflow-y: auto; /* Damit der Hauptinhalt scrollbar ist */
     box-sizing: border-box;
@@ -1352,6 +1346,30 @@ nav.sidebar hr.nav-spacer {
     border-left: 2px solid #ddd;
 }
 
+.properties-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+}
+
+.properties-header h3 {
+    margin: 0;
+}
+
+.properties-header .btn-pdf {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    color: black;
+    text-decoration: none;
+    white-space: nowrap;
+    background-color: var(--color-properties-btn-bg);
+    color: var(--color-properties-btn-font);
+}
+
 
 #id-properties .form-group {
     margin-bottom: 15px;
@@ -1470,7 +1488,10 @@ nav a:hover {
 </div> 
             </div>
             <div id="id-properties" style="width:20%">
-                <h3 style="margin-bottom: 20px;">Metadaten</h3>
+                <div class="properties-header">
+    <h3>Metadaten</h3>
+    <a id="open-brief" class="btn-pdf" target="_blank" rel="noopener noreferrer" hidden>PDF öffnen</a>
+</div>
 
 <div id="id-properties-content">
 
@@ -1501,10 +1522,10 @@ nav a:hover {
     <script>
 
 function openProperties(brief, card) {
+    ACTIVE_BRIEF = brief;
+    clsHelper.CardSetActiveClass(card);
     
     renderProperties(brief);
-    
-    clsCONTENT.setActiveCard(card);
 }
 
 
@@ -1521,6 +1542,8 @@ async function LadeDaten() {
 
     // globale Variable für die Briefe setzen
     MEINE_BRIEFE = JSON.parse(content);
+    ACTIVE_BRIEF = null;
+    renderProperties(null);
 
     // jeder Brief bekommt einen eindeutige Index
     MEINE_BRIEFE.forEach((brief, index) => {
@@ -1550,63 +1573,21 @@ async function SpeichereDaten() {
 
     clsMENU.showMessage(`File saved: ${filePointer.name}`);
 }
-
-
-
-// async function OpenFile() {
-//     [filePointer] = await window.showOpenFilePicker();
-//     clsMENU.showMessage(`File selected: ${filePointer.name}`);
-// }
-
-// async function ReadFile() {
-//     if (!filePointer) {
-//         clsMENU.showMessage("Please select a file first.");
-//         return;
-//     }
-
-//     let file = await filePointer.getFile();
-//     let content = await file.text();
-//     document.getElementById('id-textarea-file-output').value = content;
-// }
-
-// async function NewfilePointer() {
-//     const options = {
-//         suggestedName: 'Super Mario.txt',
-//         types: [{
-//             description: 'Text documents',
-//             accept: { 'text/plain': ['.txt'] },
-//         }],
-//     };
-//     filePointer = await window.showSaveFilePicker(options);
-//     clsMENU.showMessage(`File selected: ${filePointer.name}`);
-// }
-
-// async function SaveToFile() {
-//     if (!filePointer) {
-//         clsMENU.showMessage("Please select a file first.");
-//         return;
-//     }
-
-//     let writable = await filePointer.createWritable();
-//     writable.write(document.getElementById('id-textarea-file-output').value);
-//     await writable.close();
-//     clsMENU.showMessage(`File saved: ${filePointer.name}`);
-// }
 function saveProperties() {
     const propContainer = document.getElementById('id-properties');
-    const activeBrief = clsCONTENT.getActiveBrief();
 
     const inputs = propContainer.querySelectorAll('.prop-input');
     
     inputs.forEach(input => {
         const fieldHTML = input.getAttribute('data-field');
         const fieldJSON = fieldHTMLToJSON(fieldHTML);
-        MEINE_BRIEFE[activeBrief.index][fieldJSON] = input.value; // Aktualisiert das Objekt im Speicher
+        MEINE_BRIEFE[ACTIVE_BRIEF.index][fieldJSON] = input.value; // Aktualisiert das Objekt im Speicher
     });
 
-    clsCONTENT.briefHasChanged(activeBrief.index);
+    clsCONTENT.briefHasChanged(ACTIVE_BRIEF.index);
 
     renderBriefe(MEINE_BRIEFE)
+    renderSidebar();
 }
 
 function fieldHTMLToJSON(fieldHTML) {
@@ -1631,19 +1612,19 @@ function renderTexteditor() {
 
 function closeTexteditor() {
     TEXTEDITOR_OPEN = false;
-    document.getElementById('id-content-content').innerHTML = REMEMBERED_CONTENT;
+    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
     document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
     document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
 }
 
 function openTexteditor() {
     TEXTEDITOR_OPEN = true;
-    REMEMBERED_CONTENT = document.getElementById('id-content-content').innerHTML;
     let content = document.getElementById('id-content-content');
     let editorWrapper = document.getElementById('texteditor-wrapper');
     if (editorWrapper) return;
 
-    content.innerHTML = ''; // Vorherigen Inhalt leeren
+    REMEMBERED_CONTENT = document.createDocumentFragment();
+    while (content.firstChild) REMEMBERED_CONTENT.appendChild(content.firstChild);
     content.style = 'height: 90vh;';
 
     editorWrapper = document.createElement('div');
@@ -1679,22 +1660,6 @@ class clsCONTENT {
     }
 }
 
-clsCONTENT.setActiveCard = function(card) {
-    // check if card is of type div with class 'card'
-    if (!card || !card.classList.contains('card')) return;
-
-    const allCards = document.querySelectorAll('.card');
-    allCards.forEach(c => c.classList.remove('active'));
-    card.classList.add('active');
-};
-
-clsCONTENT.getActiveBrief = function() {
-    const activeCard = document.querySelector('.card.active');
-    if (!activeCard) return null;
-    
-    return MEINE_BRIEFE[activeCard.dataset.index] || null;
-};
-
 clsCONTENT.briefHasChanged = function(index) {
     if (!Briefe_Changed.includes(index)) {
         Briefe_Changed.push(index);
@@ -1711,6 +1676,21 @@ clsCONTENT.clearChangedBriefe = function() {
     const allCards = document.querySelectorAll('.card');
     allCards.forEach(c => c.classList.remove('changed'));
 };
+
+
+class clsHelper {
+    constructor() {
+        // Initialize helper-related properties here if needed
+    }
+}
+
+clsHelper.CardSetActiveClass = function(card) {
+    if (!card || !card.classList.contains('card')) return;
+
+    const allCards = document.querySelectorAll('.card');
+    allCards.forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+}
 class clsMENU {
     constructor() {
         // Initialize menubar properties if needed
@@ -1729,6 +1709,8 @@ var MEINE_BRIEFE = [];
 
 // list indexes of Briefe that have been changed, e. g. [0, 2, 5]
 var Briefe_Changed = []
+
+var ACTIVE_BRIEF = null
 
 var TEXTEDITOR_OPEN = false;
 var REMEMBERED_CONTENT = null
@@ -1758,6 +1740,8 @@ function renderBriefe(briefe) {
     briefe.forEach((brief) => {
         const card = document.createElement('div');
         card.className = 'card';
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
 
         card.dataset.index = brief.index;
         if (Briefe_Changed.includes(brief.index)) {
@@ -1777,20 +1761,14 @@ function renderBriefe(briefe) {
                 <h3>${brief.titel || 'Unbenannt'}</h3>
                 <p>${brief.date || 'Kein Datum'}</p>
                 ${brief.kategorie ? `<span class="badge">${brief.kategorie}</span>` : ''}
-                
-                <!-- Unten in der Karte die Aktions-Buttons -->
-                <div class="card-actions">
-                    <a href="${brief.pfad}" target="_blank" class="btn-pdf">PDF öffnen</a>
-                    <a href="javascript:void(0);" class="btn-props event-listener-button">Properties</a>
-                </div>
             </div>
         `;
-        // Event-Listener für den Properties-Button (lädt rechts die Meta-Infos)
-        const propsButton = card.querySelector('.event-listener-button');
-        propsButton.addEventListener('click', (e) => {
-            e.stopPropagation(); 
-            openProperties(brief, card); 
-            clsCONTENT.setActiveCard(card);
+        card.addEventListener('click', () => openProperties(brief, card));
+        card.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openProperties(brief, card);
+            }
         });
 
         grid.appendChild(card);
@@ -1868,10 +1846,20 @@ function isIgnoreKey(key) {
  */
 function renderProperties(brief) {
     const propertiesContent = document.getElementById('id-properties-content');
+    const openBrief = document.getElementById('open-brief');
     propertiesContent.innerHTML = ''; // Vorherigen Inhalt leeren
 
     if (!brief || typeof brief !== 'object') {
+        openBrief.hidden = true;
+        openBrief.removeAttribute('href');
         return '<p>No data available</p>';
+    }
+
+    openBrief.hidden = !brief.pfad;
+    if (brief.pfad) {
+        openBrief.setAttribute('href', brief.pfad);
+    } else {
+        openBrief.removeAttribute('href');
     }
 
     let html = '';
@@ -1902,34 +1890,32 @@ function renderProperties(brief) {
 
     propertiesContent.innerHTML = html;
 }
+function getSidebarCategories(briefe) {
+    const valuesByKey = new Map();
+
+    briefe.forEach(brief => {
+        Object.entries(brief).forEach(([key, value]) => {
+            if (!valuesByKey.has(key)) valuesByKey.set(key, new Set());
+            valuesByKey.get(key).add(value);
+        });
+    });
+
+    return Array.from(valuesByKey, ([name, values]) => ({
+        name,
+        children: Array.from(values, value => ({ name: value }))
+    }));
+}
+
 function renderSidebar() {
     const sidebar = document.querySelector('.sidebar-top');
     if (!sidebar) return;
 
-    const sidebearcategories = [
-        {
-            name: "Year",
-            children: [
-                { name: "2024" },
-                { name: "2025" },
-                { name: "2026" }
-            ]
-        },
-        {
-            name: "Path",
-            children: [
-                { name: "Inbox" },
-                { name: "Sent" },
-                { name: "Drafts" }
-            ]
-        }
-    ];
+    const sidebearcategories = getSidebarCategories(MEINE_BRIEFE);
 
     // Befüllt die Sidebar und aktiviert automatisch die Dropdown-Klicks
     clsNav.CreateSidebar(sidebar, sidebearcategories, {
         clear: true,
         onItemClick: (category, event) => {
-            // Optional: Hier kannst du direkt reagieren, wenn z. B. "2025" oder "Inbox" geklickt wird
             console.log('Ausgewählt:', category.name);
         }
     });

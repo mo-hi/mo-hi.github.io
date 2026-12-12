@@ -24,6 +24,8 @@ function renderBriefe(briefe) {
     briefe.forEach((brief) => {
         const card = document.createElement('div');
         card.className = 'card';
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
 
         card.dataset.index = brief.index;
         if (Briefe_Changed.includes(brief.index)) {
@@ -43,20 +45,14 @@ function renderBriefe(briefe) {
                 <h3>${brief.titel || 'Unbenannt'}</h3>
                 <p>${brief.date || 'Kein Datum'}</p>
                 ${brief.kategorie ? `<span class="badge">${brief.kategorie}</span>` : ''}
-                
-                <!-- Unten in der Karte die Aktions-Buttons -->
-                <div class="card-actions">
-                    <a href="${brief.pfad}" target="_blank" class="btn-pdf">PDF öffnen</a>
-                    <a href="javascript:void(0);" class="btn-props event-listener-button">Properties</a>
-                </div>
             </div>
         `;
-        // Event-Listener für den Properties-Button (lädt rechts die Meta-Infos)
-        const propsButton = card.querySelector('.event-listener-button');
-        propsButton.addEventListener('click', (e) => {
-            e.stopPropagation(); 
-            openProperties(brief, card); 
-            clsCONTENT.setActiveCard(card);
+        card.addEventListener('click', () => openProperties(brief, card));
+        card.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openProperties(brief, card);
+            }
         });
 
         grid.appendChild(card);

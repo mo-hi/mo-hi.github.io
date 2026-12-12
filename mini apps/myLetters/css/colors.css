@@ -17,3 +17,8 @@
   --color-nav-btn-bg: initial;
   --color-nav-btn-font: initial;
 }
+
+#id-properties {
+  --color-properties-btn-bg: white;
+  --color-properties-btn-font: black;
+}

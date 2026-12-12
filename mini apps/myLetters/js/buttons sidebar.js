@@ -8,19 +8,19 @@ function renderTexteditor() {
 
 function closeTexteditor() {
     TEXTEDITOR_OPEN = false;
-    document.getElementById('id-content-content').innerHTML = REMEMBERED_CONTENT;
+    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
     document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
     document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
 }
 
 function openTexteditor() {
     TEXTEDITOR_OPEN = true;
-    REMEMBERED_CONTENT = document.getElementById('id-content-content').innerHTML;
     let content = document.getElementById('id-content-content');
     let editorWrapper = document.getElementById('texteditor-wrapper');
     if (editorWrapper) return;
 
-    content.innerHTML = ''; // Vorherigen Inhalt leeren
+    REMEMBERED_CONTENT = document.createDocumentFragment();
+    while (content.firstChild) REMEMBERED_CONTENT.appendChild(content.firstChild);
     content.style = 'height: 90vh;';
 
     editorWrapper = document.createElement('div');

@@ -20,10 +20,20 @@ function isIgnoreKey(key) {
  */
 function renderProperties(brief) {
     const propertiesContent = document.getElementById('id-properties-content');
+    const openBrief = document.getElementById('open-brief');
     propertiesContent.innerHTML = ''; // Vorherigen Inhalt leeren
 
     if (!brief || typeof brief !== 'object') {
+        openBrief.hidden = true;
+        openBrief.removeAttribute('href');
         return '<p>No data available</p>';
+    }
+
+    openBrief.hidden = !brief.pfad;
+    if (brief.pfad) {
+        openBrief.setAttribute('href', brief.pfad);
+    } else {
+        openBrief.removeAttribute('href');
     }
 
     let html = '';

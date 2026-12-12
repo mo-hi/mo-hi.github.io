@@ -4,22 +4,6 @@ class clsCONTENT {
     }
 }
 
-clsCONTENT.setActiveCard = function(card) {
-    // check if card is of type div with class 'card'
-    if (!card || !card.classList.contains('card')) return;
-
-    const allCards = document.querySelectorAll('.card');
-    allCards.forEach(c => c.classList.remove('active'));
-    card.classList.add('active');
-};
-
-clsCONTENT.getActiveBrief = function() {
-    const activeCard = document.querySelector('.card.active');
-    if (!activeCard) return null;
-    
-    return MEINE_BRIEFE[activeCard.dataset.index] || null;
-};
-
 clsCONTENT.briefHasChanged = function(index) {
     if (!Briefe_Changed.includes(index)) {
         Briefe_Changed.push(index);
@@ -36,3 +20,18 @@ clsCONTENT.clearChangedBriefe = function() {
     const allCards = document.querySelectorAll('.card');
     allCards.forEach(c => c.classList.remove('changed'));
 };
+
+
+class clsHelper {
+    constructor() {
+        // Initialize helper-related properties here if needed
+    }
+}
+
+clsHelper.CardSetActiveClass = function(card) {
+    if (!card || !card.classList.contains('card')) return;
+
+    const allCards = document.querySelectorAll('.card');
+    allCards.forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+}
