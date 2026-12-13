@@ -39,15 +39,18 @@ const cssPaths = [
 
 // js
 const jsPaths = [
+    path.join(__dirname, '../js/global.js'),
     'C:/git/mo-hi.github.io/basis/js/clsBasis_popup.js',
+    'C:/git/mo-hi.github.io/basis/js/proto_Collection.js',
     path.join(__dirname, '../js/buttons content.js'),
     path.join(__dirname, '../js/buttons menu.js'),
     path.join(__dirname, '../js/buttons properties.js'),
-    path.join(__dirname, '../js/buttons sidebar.js'),
+    path.join(__dirname, '../js/clsEDITOR.js'),
     path.join(__dirname, '../js/clsCONTENT.js'),
     path.join(__dirname, '../js/clsMENU.js'),
-    path.join(__dirname, '../js/global.js'),
-    path.join(__dirname, '../js/renderLetters.js'),
+    path.join(__dirname, '../js/clsHelper.js'),
+
+    path.join(__dirname, '../js/renderContent.js'),
     path.join(__dirname, '../js/renderProperties.js'),
     path.join(__dirname, '../js/renderSidebar.js'),
 ]

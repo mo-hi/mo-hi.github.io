@@ -10,19 +10,19 @@ async function LadeDaten() {
     let content = await file.text();
 
     // globale Variable für die Briefe setzen
-    MEINE_BRIEFE = JSON.parse(content);
+    MEINE_ITEMS = JSON.parse(content);
     ACTIVE_BRIEF = null;
     renderProperties(null);
 
     // jeder Brief bekommt einen eindeutige Index
-    MEINE_BRIEFE.forEach((brief, index) => {
+    MEINE_ITEMS.forEach((brief, index) => {
         brief.index = index;
     });
 
-    renderBriefe(MEINE_BRIEFE);
+    renderContent(MEINE_ITEMS);
     renderSidebar();
     clsNav.Init();    
-    clsMENU.showMessage(`File loaded: ${filePointer.name}!  Content ${MEINE_BRIEFE.length} letters.`);
+    clsMENU.showMessage(`File loaded: ${filePointer.name}!  Content ${MEINE_ITEMS.length} letters.`);
     saveButton.classList.remove("not-available");
 }
 
@@ -35,7 +35,7 @@ async function SpeichereDaten() {
     }
 
     let writable = await filePointer.createWritable();
-    writable.write(JSON.stringify(MEINE_BRIEFE, null, 2));
+    writable.write(JSON.stringify(MEINE_ITEMS, null, 2));
     await writable.close();
 
     clsCONTENT.clearChangedBriefe();
@@ -45,10 +45,8 @@ async function SpeichereDaten() {
 
 function renderTexteditor() {
     if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
-        closeTexteditor();
         PAGE_MODUS = PAGE_MODI.DOCUMENTS;
     } else {
-        openTexteditor();
         PAGE_MODUS = PAGE_MODI.TEXTEDITOR;
     }
 

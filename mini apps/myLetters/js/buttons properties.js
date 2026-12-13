@@ -6,12 +6,12 @@ function saveProperties() {
     inputs.forEach(input => {
         const fieldHTML = input.getAttribute('data-field');
         const fieldJSON = fieldHTMLToJSON(fieldHTML);
-        MEINE_BRIEFE[ACTIVE_BRIEF.index][fieldJSON] = input.value; // Aktualisiert das Objekt im Speicher
+        MEINE_ITEMS[ACTIVE_BRIEF.index][fieldJSON] = input.value; // Aktualisiert das Objekt im Speicher
     });
 
     clsCONTENT.briefHasChanged(ACTIVE_BRIEF.index);
 
-    renderBriefe(MEINE_BRIEFE)
+    renderContent(MEINE_ITEMS)
     renderSidebar();
 }
 
