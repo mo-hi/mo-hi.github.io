@@ -1,30 +1,30 @@
 class clsEDITOR {
-    constructor() {
-        this.textarea = null;
-    }
+    static content = clsCONTENT.content;
+
+    static wrapperId = 'id-texteditor-wrapper';
+    static textarea = null;
+}
+
+clsEDITOR.SaveValue = function () {
+    if (!clsEDITOR.isValidJSON()) return;
+    MEINE_ITEMS = JSON.parse(clsEDITOR.textarea?.value ?? '[]');
 }
 
 clsEDITOR.show = function () {
-    let content = document.getElementById('id-content-content');
-    let editorWrapper = document.getElementById('texteditor-wrapper');
-    if (editorWrapper) return;
+    let content = clsEDITOR.content;
+    content.innerHTML = ''
 
-    REMEMBERED_CONTENT = document.createDocumentFragment();
-    while (content.firstChild) REMEMBERED_CONTENT.appendChild(content.firstChild);
-    content.style = 'height: 90vh;';
-
-    editorWrapper = document.createElement('div');
-    editorWrapper.id = 'texteditor-wrapper';
+    const editorWrapper = document.createElement('div');
+    editorWrapper.id = clsEDITOR.wrapperId;
     editorWrapper.style.display = 'flex';
     editorWrapper.style.flexDirection = 'column';
-    editorWrapper.style.height = 'calc(100% - 90px)';
+    editorWrapper.style.height = '75vh';
 
     const textarea = document.createElement('textarea');
-    this.textarea = textarea;
+    clsEDITOR.textarea = textarea;
     textarea.id = 'briefe-json-editor';
     textarea.style.width = '100%';
-    textarea.style.flex = '1';
-    textarea.style.minHeight = '420px';
+    textarea.style.height = '100%';
     textarea.style.padding = '14px';
     textarea.style.fontFamily = 'Consolas, Monaco, "Courier New", monospace';
     textarea.style.fontSize = '14px';
@@ -40,17 +40,6 @@ clsEDITOR.show = function () {
 
     document.getElementById('id-btn-texteditor').innerText = 'Close Texteditor';
     document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-red-600)');
-}
-
-clsEDITOR.close = function () {
-    let content = document.getElementById('id-content-content');
-    let editorWrapper = document.getElementById('texteditor-wrapper');
-    if (editorWrapper) content.removeChild(editorWrapper);
-    content.style = '';
-    while (REMEMBERED_CONTENT.firstChild) content.appendChild(REMEMBERED_CONTENT.firstChild);
-
-    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
-    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
 }
 
 clsEDITOR.addItem = function () {
@@ -100,13 +89,40 @@ clsEDITOR.addKey = function (key) {
     this.textarea.value = JSON.stringify(newJSON, null, 2);
 }
 
+clsEDITOR.orderKeysToFirst = function () {
+    let currentValue = this.textarea?.value;
+    if (!this.isValidJSON()) return;
+
+    let currentJSON = JSON.parse(currentValue ?? '[]');
+    let firstItem = currentJSON[0];
+    const keysSorted = Object.keys(firstItem);
+    
+    let newJSON = [];
+    for (let item of currentJSON) {
+        let newItem = {};
+        for (let key of keysSorted) {
+            newItem[key] = item[key] ?? key;
+        }
+        // we have to ensure all keys from the first item are present in the new item
+        let keysOfTheCurrentItem = Object.keys(item);
+        for (let key of keysOfTheCurrentItem) {
+            if (!(key in newItem)) {
+                newItem[key] = item[key];
+            }
+        }
+        newJSON.push(newItem);
+    }
+
+    this.textarea.value = JSON.stringify(newJSON, null, 2);
+}
+
 clsEDITOR.renameKey = function (oldKey, newKey) {
     let currentValue = this.textarea?.value;
     let newJSON = [];
 
     if (!this.isValidJSON()) return;
 
-    currentJSON = JSON.parse(currentValue ?? '[]');
+    let currentJSON = JSON.parse(currentValue ?? '[]');
     for (let item of currentJSON) {
         newJSON.push(item);
     }
@@ -127,7 +143,7 @@ clsEDITOR.deleteKey = function (key) {
 
     if (!this.isValidJSON()) return;
 
-    currentJSON = JSON.parse(currentValue ?? '[]');
+    let currentJSON = JSON.parse(currentValue ?? '[]');
     for (let item of currentJSON) {
         newJSON.push(item);
     }

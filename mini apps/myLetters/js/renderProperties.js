@@ -9,7 +9,8 @@ function isPropertyReadonly(key) {
 }
 
 function isIgnoreKey(key) {
-    const ignoreKeys = ['id', 'index', 'thumb'];
+    // const ignoreKeys = ['id', 'index', 'thumb'];
+    const ignoreKeys = []
     return ignoreKeys.includes(key.toLowerCase());
 }
 
@@ -21,22 +22,23 @@ function isIgnoreKey(key) {
 function renderProperties() {
     const propertiesContent = document.getElementById('id-properties-content');
     propertiesContent.innerHTML = '';
+    const Button_openDocument = document.getElementById('btn-open-document');
+    Button_openDocument.removeAttribute('href');
 
-    const openBrief = document.getElementById('open-brief');
-    openBrief.hidden = true;
-    openBrief.removeAttribute('href');
+    if (!ACTIVE_ITEM || typeof ACTIVE_ITEM !== 'object') {
+        return;}
 
-    if (!ACTIVE_BRIEF || typeof ACTIVE_BRIEF !== 'object' || !Object.keys(ACTIVE_BRIEF).includes('pfad')) {
-        return;
+    Button_openDocument.hidden = true;
+    if (Object.keys(ACTIVE_ITEM).includes('pfad')) {
+        Button_openDocument.hidden = false;
+        Button_openDocument.setAttribute('href', ACTIVE_ITEM.pfad);
     }
-
-    openBrief.hidden = false;
-    openBrief.setAttribute('href', ACTIVE_BRIEF.pfad);
+    
 
     let html = '';
 
     // Iterate through all properties of the brief object
-    for (const [key, value] of Object.entries(ACTIVE_BRIEF)) {
+    for (const [key, value] of Object.entries(ACTIVE_ITEM)) {
         if (isIgnoreKey(key)) continue;
 
         const rows = getRowsForProperty(key);

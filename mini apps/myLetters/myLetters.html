@@ -1112,14 +1112,21 @@ div.btn:hover {
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\cards.css */
 .card {
     border: 1px solid var(--color-gray-300);
-    border-radius: 8px;
-    overflow: hidden;
+    border-radius: 14px;
+    padding: 20px;
+    background-color: #fff;
     transition: transform 0.2s, box-shadow 0.2s;
     text-decoration: none;
     color: inherit;
     display: flex;
     flex-direction: column;
     cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.1);
 }
 
 .card.active {
@@ -1134,17 +1141,20 @@ div.btn:hover {
 
 .preview-container {
     width: 100%;
-    height: 120px;
+    aspect-ratio: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    border: 1px solid #dfe4e8;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    box-sizing: border-box;
 }
 
-.preview-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+.preview-container .svg-brief {
+    width: 50%;
+    height: auto;
+    max-height: 72%;
 }
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\colors.css */
 #id-menubar {
@@ -1262,7 +1272,7 @@ header span {
     color: #6b7280;
 }
 
-#grid {
+#id-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
@@ -1272,47 +1282,83 @@ header span {
 
 
 .info {
-    padding: 12px;
+    padding: 16px 0 0;
 }
 
 .brief-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.brief-content {
-    margin-top: 8px;
-    font-size: 0.9rem;
-    color: #374151;
+    min-width: 0;
 }
 
 .info h3 {
-    flex: 1;
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 650;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.info p {
-    flex-shrink: 0;
+.brief-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.brief-meta p {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 0;
     font-size: 0.85rem;
     color: #6b7280;
     white-space: nowrap;
-    }
+}
 
-.badge {
-    display: inline-block;
-    background-color: #eff6ff;
-    color: var(--primary-color);
-    padding: 2px 6px;
-    border-radius: 4px;
+.calendar-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.file-type {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: #ef4444;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: #e0f2fe;
+    color: #0369a1;
     font-size: 0.75rem;
-    margin-top: 6px;
+    line-height: 1.2;
+}
+
+.tag:nth-child(odd) {
+    background-color: #fef3c7;
+    color: #b45309;
 }
 
 .empty-state {
@@ -1541,7 +1587,7 @@ nav a:hover {
         DOKUMENTE
     </div>
     <div style="flex: 50%; padding: 10px 15px; display: flex; justify-content: flex-start; align-items: center; gap: 12px;">
-         <div id="id-btn-texteditor" class="btn" style="--btn-color: var(--color-green-600);" onclick="renderTexteditor()">Texteditor</div>
+         <div id="id-btn-texteditor" class="btn" style="--btn-color: var(--color-green-600);" onclick="ChangeMode_ToggleTexteditor()">Texteditor</div>
     </div>
     <div style="flex: 1; padding: 10px 15px; display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
         <button type="button" onclick="LadeDaten()">Lade Daten</button>
@@ -1574,7 +1620,7 @@ nav a:hover {
             <div id="id-properties" style="width:20%">
                 <div class="properties-header">
     <h3>Metadaten</h3>
-    <a id="open-brief" class="btn-pdf" target="_blank" rel="noopener noreferrer" hidden>PDF öffnen</a>
+    <a id="btn-open-document" class="btn-pdf" target="_blank" rel="noopener noreferrer" hidden>PDF öffnen</a>
 </div>
 
 <div id="id-properties-content">
@@ -1601,7 +1647,7 @@ var MEINE_ITEMS = [];
 var Items_Changed = []
 
 
-var ACTIVE_BRIEF = null
+var ACTIVE_ITEM = null
 
 var REMEMBERED_CONTENT = null
 
@@ -1628,11 +1674,6 @@ var DEFAULT_ITEM_LINK = {
 
 
 MEINE_ITEMS.push(DEFAULT_ITEM_DOCUMENT);
-
-renderSidebar()
-renderContent()
-renderProperties()
-
 /**
 creates a pop-up window with a header and message. The pop-up can be closed by clicking the close button, clicking outside the pop-up, or pressing the Escape key.
 */
@@ -2075,15 +2116,6 @@ class Collection extends Array {
 
 
 }
-
-function openProperties(brief, card) {
-    ACTIVE_BRIEF = brief;
-    clsHelper.CardSetActiveClass(card);
-    
-    renderProperties(brief);
-}
-
-
 let filePointer = null;
 let loadButton = document.querySelector("button[onclick='LadeDaten()']");
 let saveButton = document.querySelector("button[onclick='SpeichereDaten()']");
@@ -2097,7 +2129,7 @@ async function LadeDaten() {
 
     // globale Variable für die Briefe setzen
     MEINE_ITEMS = JSON.parse(content);
-    ACTIVE_BRIEF = null;
+    ACTIVE_ITEM = null;
     renderProperties(null);
 
     // jeder Brief bekommt einen eindeutige Index
@@ -2129,23 +2161,18 @@ async function SpeichereDaten() {
     clsMENU.showMessage(`File saved: ${filePointer.name}`);
 }
 
-function renderTexteditor() {
+function ChangeMode_ToggleTexteditor() {
     if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
+        clsEDITOR.SaveValue();
         PAGE_MODUS = PAGE_MODI.DOCUMENTS;
     } else {
         PAGE_MODUS = PAGE_MODI.TEXTEDITOR;
     }
 
+    renderMenubar();
     renderSidebar();
     renderContent();
     renderProperties();
-}
-
-function closeTexteditor() {
-    TEXTEDITOR_OPEN = false;
-    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
-    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
-    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
 }
 function saveProperties() {
     const propContainer = document.getElementById('id-properties');
@@ -2155,10 +2182,10 @@ function saveProperties() {
     inputs.forEach(input => {
         const fieldHTML = input.getAttribute('data-field');
         const fieldJSON = fieldHTMLToJSON(fieldHTML);
-        MEINE_ITEMS[ACTIVE_BRIEF.index][fieldJSON] = input.value; // Aktualisiert das Objekt im Speicher
+        MEINE_ITEMS[ACTIVE_ITEM.index][fieldJSON] = input.value; // Aktualisiert das Objekt im Speicher
     });
 
-    clsCONTENT.briefHasChanged(ACTIVE_BRIEF.index);
+    clsCONTENT.briefHasChanged(ACTIVE_ITEM.index);
 
     renderContent(MEINE_ITEMS)
     renderSidebar();
@@ -2176,33 +2203,157 @@ function fieldHTMLToJSON(fieldHTML) {
             return fieldHTML;
     }
 }
-class clsEDITOR {
-    constructor() {
-        this.textarea = null;
+class clsCONTENT {
+    static content = document.getElementById('id-content-content');
+
+    static wrapperID = 'id-grid'
+}
+
+clsCONTENT.briefHasChanged = function (index) {
+    if (!Briefe_Changed.includes(index)) {
+        Briefe_Changed.push(index);
     }
+};
+
+clsCONTENT.isBriefChanged = function (index) {
+    return Briefe_Changed.includes(index);
+};
+
+clsCONTENT.clearChangedBriefe = function () {
+    Briefe_Changed = [];
+    //  remove the 'changed' class from all cards
+    const allCards = document.querySelectorAll('.card');
+    allCards.forEach(c => c.classList.remove('changed'));
+};
+
+clsCONTENT.setActiveCard = function (item, card) {
+    if (PAGE_MODUS != PAGE_MODI.DOCUMENTS) return;
+
+    // set the active item
+    ACTIVE_ITEM = item;
+    clsHelper.CardSetActiveClass(card);
+
+    renderProperties();
+}
+
+clsCONTENT.show = function () {
+    clsCONTENT.content.innerHTML = ''
+
+    const grid = document.createElement('div');
+    grid.id = clsCONTENT.wrapperID;
+    clsCONTENT.content.appendChild(grid);
+    if (MEINE_ITEMS.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Keine Dokumente in der JSON gefunden.</div>';
+        return;
+    }
+
+    MEINE_ITEMS.forEach((brief) => {
+        // card
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+
+        // tags
+        const tags = Array.isArray(brief.tags)
+            ? brief.tags
+            : typeof brief.tags === 'string'
+                ? brief.tags.split(/[,;]/)
+                : [];
+        const tagMarkup = tags
+            .map((tag) => String(tag).trim())
+            .filter(Boolean)
+            .map((tag) => `<span class="tag">${tag}</span>`)
+            .join('');
+
+        // check data type
+        const isPdf = typeof brief.path === 'string' && /\.pdf(?:$|[?#])/i.test(brief.path);
+
+        // mark card as changed if necessary
+        card.dataset.index = brief.index;
+        if (Items_Changed.includes(brief.index)) {
+            card.classList.add('changed');
+        }
+
+
+
+        card.innerHTML = `
+            <div class="preview-container">
+                <svg class="svg-brief" aria-hidden="true">
+                    <use href="#icon-brief" />
+                </svg>
+            </div>
+            <div class="info">
+                <div class="brief-header">
+                    <h3>${brief.name || 'Unbenannt'}</h3>
+                </div>
+                <div class="brief-meta">
+                    <p>
+                        <svg class="calendar-icon" aria-hidden="true" viewBox="0 0 16 16">
+                            <rect x="2.25" y="3.5" width="11.5" height="10" rx="1.5"></rect>
+                            <path d="M5 2v3M11 2v3M2.5 6.5h11"></path>
+                        </svg>
+                        ${brief.date || 'dd mm yyyy'}
+                    </p>
+                    ${isPdf ? '<span class="file-type">PDF</span>' : ''}
+                </div>
+                <div class="tags">
+                    ${tagMarkup}
+                </div>
+            </div>
+        `;
+        
+        // check if thumbnail exists
+        const hasThumbnail = typeof brief.thumb === 'string' && brief.thumb.trim() !== '';
+
+        if (hasThumbnail) {
+            const thumbnail = document.createElement('img');
+            thumbnail.src = brief.thumb.trim();
+            thumbnail.alt = '';
+            thumbnail.style.width = '100%';
+            thumbnail.style.height = '100%';
+            thumbnail.style.objectFit = 'contain';
+            card.querySelector('.preview-container .svg-brief').replaceWith(thumbnail);
+        }
+
+        card.addEventListener('click', () => clsCONTENT.setActiveCard(brief, card));
+        card.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                clsCONTENT.setActiveCard(brief, card);
+            }
+        });
+
+        grid.appendChild(card);
+    });
+};
+class clsEDITOR {
+    static content = clsCONTENT.content;
+
+    static wrapperId = 'id-texteditor-wrapper';
+    static textarea = null;
+}
+
+clsEDITOR.SaveValue = function () {
+    if (!clsEDITOR.isValidJSON()) return;
+    MEINE_ITEMS = JSON.parse(clsEDITOR.textarea?.value ?? '[]');
 }
 
 clsEDITOR.show = function () {
-    let content = document.getElementById('id-content-content');
-    let editorWrapper = document.getElementById('texteditor-wrapper');
-    if (editorWrapper) return;
+    let content = clsEDITOR.content;
+    content.innerHTML = ''
 
-    REMEMBERED_CONTENT = document.createDocumentFragment();
-    while (content.firstChild) REMEMBERED_CONTENT.appendChild(content.firstChild);
-    content.style = 'height: 90vh;';
-
-    editorWrapper = document.createElement('div');
-    editorWrapper.id = 'texteditor-wrapper';
+    const editorWrapper = document.createElement('div');
+    editorWrapper.id = clsEDITOR.wrapperId;
     editorWrapper.style.display = 'flex';
     editorWrapper.style.flexDirection = 'column';
-    editorWrapper.style.height = 'calc(100% - 90px)';
+    editorWrapper.style.height = '75vh';
 
     const textarea = document.createElement('textarea');
-    this.textarea = textarea;
+    clsEDITOR.textarea = textarea;
     textarea.id = 'briefe-json-editor';
     textarea.style.width = '100%';
-    textarea.style.flex = '1';
-    textarea.style.minHeight = '420px';
+    textarea.style.height = '100%';
     textarea.style.padding = '14px';
     textarea.style.fontFamily = 'Consolas, Monaco, "Courier New", monospace';
     textarea.style.fontSize = '14px';
@@ -2218,17 +2369,6 @@ clsEDITOR.show = function () {
 
     document.getElementById('id-btn-texteditor').innerText = 'Close Texteditor';
     document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-red-600)');
-}
-
-clsEDITOR.close = function () {
-    let content = document.getElementById('id-content-content');
-    let editorWrapper = document.getElementById('texteditor-wrapper');
-    if (editorWrapper) content.removeChild(editorWrapper);
-    content.style = '';
-    while (REMEMBERED_CONTENT.firstChild) content.appendChild(REMEMBERED_CONTENT.firstChild);
-
-    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
-    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
 }
 
 clsEDITOR.addItem = function () {
@@ -2278,13 +2418,40 @@ clsEDITOR.addKey = function (key) {
     this.textarea.value = JSON.stringify(newJSON, null, 2);
 }
 
+clsEDITOR.orderKeysToFirst = function () {
+    let currentValue = this.textarea?.value;
+    if (!this.isValidJSON()) return;
+
+    let currentJSON = JSON.parse(currentValue ?? '[]');
+    let firstItem = currentJSON[0];
+    const keysSorted = Object.keys(firstItem);
+    
+    let newJSON = [];
+    for (let item of currentJSON) {
+        let newItem = {};
+        for (let key of keysSorted) {
+            newItem[key] = item[key] ?? key;
+        }
+        // we have to ensure all keys from the first item are present in the new item
+        let keysOfTheCurrentItem = Object.keys(item);
+        for (let key of keysOfTheCurrentItem) {
+            if (!(key in newItem)) {
+                newItem[key] = item[key];
+            }
+        }
+        newJSON.push(newItem);
+    }
+
+    this.textarea.value = JSON.stringify(newJSON, null, 2);
+}
+
 clsEDITOR.renameKey = function (oldKey, newKey) {
     let currentValue = this.textarea?.value;
     let newJSON = [];
 
     if (!this.isValidJSON()) return;
 
-    currentJSON = JSON.parse(currentValue ?? '[]');
+    let currentJSON = JSON.parse(currentValue ?? '[]');
     for (let item of currentJSON) {
         newJSON.push(item);
     }
@@ -2305,7 +2472,7 @@ clsEDITOR.deleteKey = function (key) {
 
     if (!this.isValidJSON()) return;
 
-    currentJSON = JSON.parse(currentValue ?? '[]');
+    let currentJSON = JSON.parse(currentValue ?? '[]');
     for (let item of currentJSON) {
         newJSON.push(item);
     }
@@ -2331,29 +2498,6 @@ clsEDITOR.isValidJSON = function () {
         return false; // Stop execution if JSON is invalid
     }
 }
-class clsCONTENT {
-    constructor() {
-        // Initialize content-related properties here
-    }
-}
-
-clsCONTENT.briefHasChanged = function(index) {
-    if (!Briefe_Changed.includes(index)) {
-        Briefe_Changed.push(index);
-    }
-};
-
-clsCONTENT.isBriefChanged = function(index) {
-    return Briefe_Changed.includes(index);
-};
-
-clsCONTENT.clearChangedBriefe = function() {
-    Briefe_Changed = [];
-    //  remove the 'changed' class from all cards
-    const allCards = document.querySelectorAll('.card');
-    allCards.forEach(c => c.classList.remove('changed'));
-};
-
 class clsMENU {
     constructor() {
         // Initialize menubar properties if needed
@@ -2390,61 +2534,29 @@ clsHelper.IsItemDocument = function(item) {
 clsHelper.IsItemLink = function(item) {
     return item && item.url !== undefined;
 }
-function renderContent() {
-    const content = document.getElementById('id-content-content');
-    content.innerHTML = ''; // Vorherigen Inhalt leeren
+function renderMenubar() {
+    // Your rendering logic for the menubar goes here
+    if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
+        document.getElementById('id-btn-texteditor').innerText = 'Close Texteditor';
+        document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-red-600)');
 
+    }
+
+    if (PAGE_MODUS === PAGE_MODI.DOCUMENTS) {
+        document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
+        document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
+    }
+}
+function renderContent() {
     if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
         clsEDITOR.show();
         return;
     }
-    if (PAGE_MODUS !== PAGE_MODI.DOCUMENTS) return;
-
-    const grid = document.createElement('div');
-    grid.id = 'grid';
-    content.appendChild(grid);
-    if (MEINE_ITEMS.length === 0) {
-        grid.innerHTML = '<div class="empty-state">Keine Dokumente in der JSON gefunden.</div>';
+    if (PAGE_MODUS === PAGE_MODI.DOCUMENTS) {
+        clsCONTENT.show();
         return;
     }
 
-    MEINE_ITEMS.forEach((brief) => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.setAttribute('role', 'button');
-        card.tabIndex = 0;
-
-        card.dataset.index = brief.index;
-        if (Items_Changed.includes(brief.index)) {
-            card.classList.add('changed');
-        }
-
-        card.innerHTML = `
-            <div class="preview-container">
-                <svg class="svg-brief" width="80" height="100">
-                    <use href="#icon-brief" />
-                </svg>
-            </div>
-            <div class="info">
-                <div class="brief-header">
-                    <h3>${brief.name || 'Unbenannt'}</h3>
-                    <p>${brief.date || 'dd mm yyyy'}</p>
-                </div>
-                <div class="brief-content">
-                    ${brief.description || 'No description'}
-                </div>
-            </div>
-        `;
-        card.addEventListener('click', () => openProperties(brief, card));
-        card.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                openProperties(brief, card);
-            }
-        });
-
-        grid.appendChild(card);
-    });
 }
 
 function getRowsForProperty(key) {
@@ -2458,7 +2570,8 @@ function isPropertyReadonly(key) {
 }
 
 function isIgnoreKey(key) {
-    const ignoreKeys = ['id', 'index', 'thumb'];
+    // const ignoreKeys = ['id', 'index', 'thumb'];
+    const ignoreKeys = []
     return ignoreKeys.includes(key.toLowerCase());
 }
 
@@ -2470,22 +2583,23 @@ function isIgnoreKey(key) {
 function renderProperties() {
     const propertiesContent = document.getElementById('id-properties-content');
     propertiesContent.innerHTML = '';
+    const Button_openDocument = document.getElementById('btn-open-document');
+    Button_openDocument.removeAttribute('href');
 
-    const openBrief = document.getElementById('open-brief');
-    openBrief.hidden = true;
-    openBrief.removeAttribute('href');
+    if (!ACTIVE_ITEM || typeof ACTIVE_ITEM !== 'object') {
+        return;}
 
-    if (!ACTIVE_BRIEF || typeof ACTIVE_BRIEF !== 'object' || !Object.keys(ACTIVE_BRIEF).includes('pfad')) {
-        return;
+    Button_openDocument.hidden = true;
+    if (Object.keys(ACTIVE_ITEM).includes('pfad')) {
+        Button_openDocument.hidden = false;
+        Button_openDocument.setAttribute('href', ACTIVE_ITEM.pfad);
     }
-
-    openBrief.hidden = false;
-    openBrief.setAttribute('href', ACTIVE_BRIEF.pfad);
+    
 
     let html = '';
 
     // Iterate through all properties of the brief object
-    for (const [key, value] of Object.entries(ACTIVE_BRIEF)) {
+    for (const [key, value] of Object.entries(ACTIVE_ITEM)) {
         if (isIgnoreKey(key)) continue;
 
         const rows = getRowsForProperty(key);
@@ -2534,6 +2648,7 @@ function generateKeyOptions(briefe) {
     return [
         { name: "+ add item" },
         { name: "+ add key" },
+        { name: "+ order Keys to 1st" },
         ...["✎ rename", "× delete"].map(name => ({
             name,
             children: Array.from(keys, key => ({ name: key }))
@@ -2564,6 +2679,11 @@ function _SidebarItemClick_TextEditor(category, event) {
                 }
             });
         }
+
+        if (category.name.endsWith('+ order Keys to 1st')) {
+            clsEDITOR.orderKeysToFirst();
+        }
+        
     } else {
         if (event.target.dataset.parent.endsWith('rename')) {
             clsBasis.userInput("Rename Category", "Please enter the new category name:", (input) => {
@@ -2603,6 +2723,9 @@ function renderSidebar() {
         onItemClick: (category, event) => SidebarItemClick(category, event)
     });
 }
+renderSidebar()
+renderContent()
+renderProperties()
 
 </script>
 </body>

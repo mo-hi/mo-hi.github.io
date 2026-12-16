@@ -11,7 +11,7 @@ async function LadeDaten() {
 
     // globale Variable für die Briefe setzen
     MEINE_ITEMS = JSON.parse(content);
-    ACTIVE_BRIEF = null;
+    ACTIVE_ITEM = null;
     renderProperties(null);
 
     // jeder Brief bekommt einen eindeutige Index
@@ -43,21 +43,16 @@ async function SpeichereDaten() {
     clsMENU.showMessage(`File saved: ${filePointer.name}`);
 }
 
-function renderTexteditor() {
+function ChangeMode_ToggleTexteditor() {
     if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
+        clsEDITOR.SaveValue();
         PAGE_MODUS = PAGE_MODI.DOCUMENTS;
     } else {
         PAGE_MODUS = PAGE_MODI.TEXTEDITOR;
     }
 
+    renderMenubar();
     renderSidebar();
     renderContent();
     renderProperties();
-}
-
-function closeTexteditor() {
-    TEXTEDITOR_OPEN = false;
-    document.getElementById('id-content-content').replaceChildren(REMEMBERED_CONTENT);
-    document.getElementById('id-btn-texteditor').innerText = 'Texteditor';
-    document.getElementById('id-btn-texteditor').style.setProperty('--btn-color', 'var(--color-green-600)');
 }

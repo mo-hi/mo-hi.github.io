@@ -1,0 +1,3 @@
+renderSidebar()
+renderContent()
+renderProperties()

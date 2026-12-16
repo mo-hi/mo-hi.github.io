@@ -11,7 +11,7 @@ var MEINE_ITEMS = [];
 var Items_Changed = []
 
 
-var ACTIVE_BRIEF = null
+var ACTIVE_ITEM = null
 
 var REMEMBERED_CONTENT = null
 
@@ -38,7 +38,3 @@ var DEFAULT_ITEM_LINK = {
 
 
 MEINE_ITEMS.push(DEFAULT_ITEM_DOCUMENT);
-
-renderSidebar()
-renderContent()
-renderProperties()

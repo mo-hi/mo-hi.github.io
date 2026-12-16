@@ -22,6 +22,7 @@ function generateKeyOptions(briefe) {
     return [
         { name: "+ add item" },
         { name: "+ add key" },
+        { name: "+ order Keys to 1st" },
         ...["✎ rename", "× delete"].map(name => ({
             name,
             children: Array.from(keys, key => ({ name: key }))
@@ -52,6 +53,11 @@ function _SidebarItemClick_TextEditor(category, event) {
                 }
             });
         }
+
+        if (category.name.endsWith('+ order Keys to 1st')) {
+            clsEDITOR.orderKeysToFirst();
+        }
+        
     } else {
         if (event.target.dataset.parent.endsWith('rename')) {
             clsBasis.userInput("Rename Category", "Please enter the new category name:", (input) => {
