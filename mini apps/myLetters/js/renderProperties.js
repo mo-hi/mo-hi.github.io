@@ -1,10 +1,18 @@
-function getRowsForProperty(key) {
-    const multiRowProperties = ['titel', 'pfad', 'beschreibung', 'inhalt', 'text', 'content', 'body'];
-    return multiRowProperties.includes(key.toLowerCase()) ? 2 : 1;
+function getRowsForProperty(key, value) {
+    const estimatedCharsPerRow = 50;
+    const maxRows = 5;
+
+    const ThreeRowProperties = ['description', 'thumb'];
+    if (ThreeRowProperties.includes(key.toLowerCase())) return 3;
+
+    let returnValue = 1;
+    if (typeof value === 'string' && (value.includes('\n'))) returnValue += value.split('\n').length - 1;
+    if (typeof value === 'string' && value.length > estimatedCharsPerRow) returnValue += Math.floor(value.length / estimatedCharsPerRow);
+    return Math.min(returnValue, maxRows);
 }
 
 function isPropertyReadonly(key) {
-    const readonlyProperties = ['pfad', 'path', 'id', 'index'];
+    const readonlyProperties = ['id', 'index'];
     return readonlyProperties.includes(key.toLowerCase());
 }
 
@@ -24,16 +32,17 @@ function renderProperties() {
     propertiesContent.innerHTML = '';
     const Button_openDocument = document.getElementById('btn-open-document');
     Button_openDocument.removeAttribute('href');
-
-    if (!ACTIVE_ITEM || typeof ACTIVE_ITEM !== 'object') {
-        return;}
-
     Button_openDocument.hidden = true;
-    if (Object.keys(ACTIVE_ITEM).includes('pfad')) {
-        Button_openDocument.hidden = false;
-        Button_openDocument.setAttribute('href', ACTIVE_ITEM.pfad);
-    }
     
+    if (!ACTIVE_ITEM || typeof ACTIVE_ITEM !== 'object') {
+        return;
+    }
+
+    if (Object.keys(ACTIVE_ITEM).includes('path') && ACTIVE_ITEM.path.includes('.')) {
+        Button_openDocument.hidden = false;
+        Button_openDocument.setAttribute('href', ACTIVE_ITEM.path);
+    }
+
 
     let html = '';
 
@@ -41,17 +50,18 @@ function renderProperties() {
     for (const [key, value] of Object.entries(ACTIVE_ITEM)) {
         if (isIgnoreKey(key)) continue;
 
-        const rows = getRowsForProperty(key);
+        const rows = getRowsForProperty(key, value);
         const readonly = isPropertyReadonly(key);
         const readonlyAttr = readonly ? 'readonly' : '';
         const readonlyStyle = readonly ? 'background-color: #f3f4f6;' : '';
         const displayKey = key.charAt(0).toUpperCase() + key.slice(1); // Capitalize first letter
+        const isPredefinedKey = MEINE_PREDEFINED_KEYS.includes(key);
 
         html += `
     <!-- ${displayKey} -->
     <div id="id-properties-${key}" class="form-group">
-        <label>${displayKey}</label>
-        <textarea class="prop-input" data-field="${key}" rows="${rows}" style="${readonlyStyle}" ${readonlyAttr}>${value || ''}</textarea>
+        <label class="${isPredefinedKey ? 'preDefinedKey' : ''}">${displayKey}</label>
+        <textarea class="prop-input" data-field="${key}" rows="${rows}" style="${readonlyStyle} " ${readonlyAttr}>${value || ''}</textarea>
     </div>
 `;
     }

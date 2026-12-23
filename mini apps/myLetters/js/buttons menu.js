@@ -14,11 +14,6 @@ async function LadeDaten() {
     ACTIVE_ITEM = null;
     renderProperties(null);
 
-    // jeder Brief bekommt einen eindeutige Index
-    MEINE_ITEMS.forEach((brief, index) => {
-        brief.index = index;
-    });
-
     renderContent(MEINE_ITEMS);
     renderSidebar();
     clsNav.Init();    
@@ -44,6 +39,7 @@ async function SpeichereDaten() {
 }
 
 function ChangeMode_ToggleTexteditor() {
+    ACTIVE_ITEM = null
     if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
         clsEDITOR.SaveValue();
         PAGE_MODUS = PAGE_MODI.DOCUMENTS;

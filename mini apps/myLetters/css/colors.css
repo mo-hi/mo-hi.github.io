@@ -11,6 +11,7 @@
 #id-sidebar {
   --color-nav-bg: var(--color-slate-300);
   --color-nav-down-bg: var(--color-slate-200);
+  --color-nav-active-link-bg: var(--color-slate-500);
 
   --color-nav-font: black;
 

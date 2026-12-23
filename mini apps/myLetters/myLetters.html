@@ -576,6 +576,9 @@
 
     --color-nav-btn-bg: #007bff;
     --color-nav-btn-font: white;
+
+    --color-nav-active-link: #ffffff;
+    --color-nav-active-link-bg: #1f2937;
 }
 
 div:has(nav) {
@@ -1151,7 +1154,7 @@ div.btn:hover {
     box-sizing: border-box;
 }
 
-.preview-container .svg-brief {
+.preview-container .svg-item {
     width: 50%;
     height: auto;
     max-height: 72%;
@@ -1170,6 +1173,7 @@ div.btn:hover {
 #id-sidebar {
   --color-nav-bg: var(--color-slate-300);
   --color-nav-down-bg: var(--color-slate-200);
+  --color-nav-active-link-bg: var(--color-slate-500);
 
   --color-nav-font: black;
 
@@ -1356,6 +1360,17 @@ header span {
     line-height: 1.2;
 }
 
+.no-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: #f3f4f6;
+    color: #6b7280;
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
 .tag:nth-child(odd) {
     background-color: #fef3c7;
     color: #b45309;
@@ -1366,6 +1381,10 @@ header span {
     grid-column: 1 / -1;
     padding: 50px;
     color: #9ca3af;
+}
+
+label.preDefinedKey {
+    color: #2563eb;
 }
 /* C:\git\mo-hi.github.io\mini apps\myLetters\css\sidebar.css */
 /* 1. Structural Layout & Position */
@@ -1550,6 +1569,11 @@ nav a:hover {
     filter: brightness(1.6);
 }
 
+nav div.drop > div.down > a.nav-js-active-link {
+    color: var(--color-nav-active-link);
+    background-color: var(--color-nav-active-link-bg);
+}
+
 </style>
 </head>
 
@@ -1576,6 +1600,11 @@ nav a:hover {
     <rect x="10" y="58" width="44" height="3.5" rx="1.75" fill="#CBD5E1"></rect>
     <rect x="10" y="66" width="24" height="3.5" rx="1.75" fill="#CBD5E1"></rect>
 </symbol>
+</svg>
+<svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-plus" viewBox="0 0 64 64" fill="none">
+        <path d="M32 12v40M12 32h40" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+    </symbol>
 </svg>
 
 
@@ -1647,6 +1676,16 @@ var MEINE_ITEMS = [];
 var Items_Changed = []
 
 
+// Current Filter applied to Content
+var CONTENT_FILTER = {
+    ignore:[
+        {key: "", values: []}
+    ],
+    showOnly: [
+        {key: "", values: []}
+    ]
+}
+
 var ACTIVE_ITEM = null
 
 var REMEMBERED_CONTENT = null
@@ -1656,15 +1695,16 @@ class clsBasis {
     // or put global variables/core settings here
 }
 
-var DEFAULT_ITEM_DOCUMENT = {
+const DEFAULT_ITEM_DOCUMENT = {
             name: 'neues Item',
             path: 'somepath.pdf',
             
             description: '',
-            tags: ''
+            tags: '',
+            thumb: ''
         };
 
-var DEFAULT_ITEM_LINK = {
+const DEFAULT_ITEM_LINK = {
             name: 'google',
             url: 'https://www.google.com',
 
@@ -1674,6 +1714,16 @@ var DEFAULT_ITEM_LINK = {
 
 
 MEINE_ITEMS.push(DEFAULT_ITEM_DOCUMENT);
+
+
+var MEINE_PREDEFINED_KEYS = Array.from([
+    ...new Set([
+        ...Object.keys(DEFAULT_ITEM_DOCUMENT),
+        ...Object.keys(DEFAULT_ITEM_LINK)
+    ])
+]);
+
+const SIDEBAR_DONT_SHOW_KEYS = ['name','thumb'];
 /**
 creates a pop-up window with a header and message. The pop-up can be closed by clicking the close button, clicking outside the pop-up, or pressing the Escape key.
 */
@@ -2132,11 +2182,6 @@ async function LadeDaten() {
     ACTIVE_ITEM = null;
     renderProperties(null);
 
-    // jeder Brief bekommt einen eindeutige Index
-    MEINE_ITEMS.forEach((brief, index) => {
-        brief.index = index;
-    });
-
     renderContent(MEINE_ITEMS);
     renderSidebar();
     clsNav.Init();    
@@ -2162,6 +2207,7 @@ async function SpeichereDaten() {
 }
 
 function ChangeMode_ToggleTexteditor() {
+    ACTIVE_ITEM = null
     if (PAGE_MODUS === PAGE_MODI.TEXTEDITOR) {
         clsEDITOR.SaveValue();
         PAGE_MODUS = PAGE_MODI.DOCUMENTS;
@@ -2175,32 +2221,47 @@ function ChangeMode_ToggleTexteditor() {
     renderProperties();
 }
 function saveProperties() {
+    if (ACTIVE_ITEM == null) return
     const propContainer = document.getElementById('id-properties');
-
     const inputs = propContainer.querySelectorAll('.prop-input');
     
     inputs.forEach(input => {
-        const fieldHTML = input.getAttribute('data-field');
-        const fieldJSON = fieldHTMLToJSON(fieldHTML);
-        MEINE_ITEMS[ACTIVE_ITEM.index][fieldJSON] = input.value; // Aktualisiert das Objekt im Speicher
+        const field = input.getAttribute('data-field');
+        ACTIVE_ITEM[field] = input.value; // Aktualisiert das Objekt im Speicher
     });
 
-    clsCONTENT.briefHasChanged(ACTIVE_ITEM.index);
+    clsCONTENT.briefHasChanged(ACTIVE_ITEM);
 
     renderContent(MEINE_ITEMS)
     renderSidebar();
 }
+// Handles sidebar item click events
+// There's also a sidebar click handler in navAI.js that manages adding classes to indicate active items in the sidebar
+// This file handles the logic for what happens when a sidebar item is clicked: Functions here do:
+//    - Do not change the layout/UI of the sidebar
+//    - Do not change the sidebar classes or content
+//    - Only changes the content or page properties
 
-function fieldHTMLToJSON(fieldHTML) {
-    switch (fieldHTML) {
-        case 'titel':
-            return 'titel';
-        case 'datum':
-            return 'date';
-        case 'pfad':
-            return 'pfad';
-        default:
-            return fieldHTML;
+
+function SidebarItemClick(category, event) {
+    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
+        console.log('Ausgewählt:', category.name, 'Parent:', event.target.dataset.parent);
+
+        let parent = event.target.dataset.parent;
+        let clickedValue = category.name;
+        clsCONTENT.setContentFilter('showOnly', parent, clickedValue);
+        renderContent();
+    }
+
+    if (PAGE_MODUS == PAGE_MODI.TEXTEDITOR) {
+        _SidebarItemClick_TextEditor(category, event);
+    }
+}
+
+function SidebarBlankClick(event) {
+    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
+        clsCONTENT.clearContentFilter();
+        renderContent();
     }
 }
 class clsCONTENT {
@@ -2210,17 +2271,17 @@ class clsCONTENT {
 }
 
 clsCONTENT.briefHasChanged = function (index) {
-    if (!Briefe_Changed.includes(index)) {
-        Briefe_Changed.push(index);
+    if (!Items_Changed.includes(index)) {
+        Items_Changed.push(index);
     }
 };
 
-clsCONTENT.isBriefChanged = function (index) {
-    return Briefe_Changed.includes(index);
+clsCONTENT.isItemChanged = function (index) {
+    return Items_Changed.includes(index);
 };
 
-clsCONTENT.clearChangedBriefe = function () {
-    Briefe_Changed = [];
+clsCONTENT.clearChangedItems = function () {
+    Items_Changed = [];
     //  remove the 'changed' class from all cards
     const allCards = document.querySelectorAll('.card');
     allCards.forEach(c => c.classList.remove('changed'));
@@ -2236,6 +2297,12 @@ clsCONTENT.setActiveCard = function (item, card) {
     renderProperties();
 }
 
+clsCONTENT.createNewItem = function () {
+    // Implement the logic for creating a new item here
+    clsEDITOR.addItem();
+    renderContent();
+};
+
 clsCONTENT.show = function () {
     clsCONTENT.content.innerHTML = ''
 
@@ -2247,7 +2314,8 @@ clsCONTENT.show = function () {
         return;
     }
 
-    MEINE_ITEMS.forEach((brief) => {
+    for (const item of MEINE_ITEMS) {
+        if (clsCONTENT.ItemFilter(item)) continue;
         // card
         const card = document.createElement('div');
         card.className = 'card';
@@ -2255,77 +2323,161 @@ clsCONTENT.show = function () {
         card.tabIndex = 0;
 
         // tags
-        const tags = Array.isArray(brief.tags)
-            ? brief.tags
-            : typeof brief.tags === 'string'
-                ? brief.tags.split(/[,;]/)
-                : [];
-        const tagMarkup = tags
-            .map((tag) => String(tag).trim())
-            .filter(Boolean)
-            .map((tag) => `<span class="tag">${tag}</span>`)
-            .join('');
+        let tags = [];
+        if (Array.isArray(item.tags) && item.tags.length > 0) {
+            tags = item.tags;
+        } else if (typeof item.tags === 'string' && item.tags.trim() !== '') {
+            tags = item.tags.split(/[,;]/);
+        } else if (Array.isArray(item.Tags) && item.Tags.length > 0) {
+            tags = item.Tags;
+        } else if (typeof item.Tags === 'string' && item.Tags.trim() !== '') {
+            tags = item.Tags.split(/[,;]/);
+        }
 
-        // check data type
-        const isPdf = typeof brief.path === 'string' && /\.pdf(?:$|[?#])/i.test(brief.path);
+        const normalizedTags = [];
+        for (const tag of tags) {
+            const normalizedTag = String(tag).trim();
+            if (normalizedTag !== '') {
+                normalizedTags.push(normalizedTag);
+            }
+        }
 
-        // mark card as changed if necessary
-        card.dataset.index = brief.index;
-        if (Items_Changed.includes(brief.index)) {
-            card.classList.add('changed');
+        let tagMarkup = '';
+        if (normalizedTags.length === 0) {
+            tagMarkup = `<span class="no-tag">-no tags-</span>`;
+        } else {
+            for (const tag of normalizedTags) {
+                tagMarkup += `<span class="tag">${tag}</span>`;
+            }
         }
 
 
+        // check data type
+        // const isPdf = typeof item.path === 'string' && /\.pdf(?:$|[?#])/i.test(item.path);
+        // ${isPdf ? '<span class="file-type">PDF</span>' : ''}
+
+        // mark card as changed if necessary
+        card.dataset.index = item.index;
+        if (Items_Changed.includes(item.index)) {
+            card.classList.add('changed');
+        }
 
         card.innerHTML = `
             <div class="preview-container">
-                <svg class="svg-brief" aria-hidden="true">
+                <svg class="svg-item" aria-hidden="true">
                     <use href="#icon-brief" />
                 </svg>
             </div>
             <div class="info">
-                <div class="brief-header">
-                    <h3>${brief.name || 'Unbenannt'}</h3>
+                <div class="item-header">
+                    <h3>${item.name || 'Unbenannt'}</h3>
                 </div>
-                <div class="brief-meta">
+                <div class="item-meta">
                     <p>
                         <svg class="calendar-icon" aria-hidden="true" viewBox="0 0 16 16">
                             <rect x="2.25" y="3.5" width="11.5" height="10" rx="1.5"></rect>
                             <path d="M5 2v3M11 2v3M2.5 6.5h11"></path>
                         </svg>
-                        ${brief.date || 'dd mm yyyy'}
+                        ${item.date || 'dd mm yyyy'}
                     </p>
-                    ${isPdf ? '<span class="file-type">PDF</span>' : ''}
                 </div>
                 <div class="tags">
                     ${tagMarkup}
                 </div>
             </div>
         `;
-        
+
         // check if thumbnail exists
-        const hasThumbnail = typeof brief.thumb === 'string' && brief.thumb.trim() !== '';
+        const hasThumbnail = typeof item.thumb === 'string' &&
+            item.thumb.trim() !== '' &&
+            (item.thumb.toLowerCase().endsWith('.png') ||
+                item.thumb.toLowerCase().endsWith('.jpg') ||
+                item.thumb.toLowerCase().endsWith('.jpeg') ||
+                item.thumb.toLowerCase().endsWith('.gif'));
 
         if (hasThumbnail) {
             const thumbnail = document.createElement('img');
-            thumbnail.src = brief.thumb.trim();
+            thumbnail.src = item.thumb.trim();
             thumbnail.alt = '';
             thumbnail.style.width = '100%';
             thumbnail.style.height = '100%';
             thumbnail.style.objectFit = 'contain';
-            card.querySelector('.preview-container .svg-brief').replaceWith(thumbnail);
+            card.querySelector('.preview-container .svg-item').replaceWith(thumbnail);
         }
 
-        card.addEventListener('click', () => clsCONTENT.setActiveCard(brief, card));
+        card.addEventListener('click', () => clsCONTENT.setActiveCard(item, card));
         card.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                clsCONTENT.setActiveCard(brief, card);
+                clsCONTENT.setActiveCard(item, card);
             }
         });
 
         grid.appendChild(card);
+    }
+
+    // add a card with a plus symbol for creating new briefs
+    const addCard = document.createElement('div');
+    addCard.classList.add('card', 'add-card');
+    addCard.innerHTML = `
+            <div class="preview-container">
+                <svg class="svg-item" aria-hidden="true" style="color: var(--color-gray-600);">
+                    <use href="#icon-plus" />
+                </svg>
+            </div>
+        `;
+    addCard.addEventListener('click', () => clsCONTENT.createNewItem());
+    addCard.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            clsCONTENT.createNewItem();
+        }
     });
+    grid.appendChild(addCard);
+};
+
+
+clsCONTENT.ItemFilter = function (item) {
+    // Ignore
+    for (const ignoreRule of CONTENT_FILTER.ignore) {
+        if (ignoreRule.key && ignoreRule.values.includes(item[ignoreRule.key])) {
+            return true;
+        }
+    }
+
+    // Show only
+    for (const showOnlyRule of CONTENT_FILTER.showOnly) {
+        if (showOnlyRule.key) {
+            let valuesOfItem = item[showOnlyRule.key].split(',').map(v => v.trim());
+            // some = logische OR verknüpfung: mindestens ein Wert muss übereinstimmen
+            if (!valuesOfItem.some(value => showOnlyRule.values.includes(value))) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+};
+
+clsCONTENT.setContentFilter = function (filter, key, value) {
+    clsCONTENT.clearContentFilter();
+    if (filter && key) {
+        const rule = { key: key, values: Array.isArray(value) ? value : [value] };
+        if (filter === 'ignore') {
+            CONTENT_FILTER.ignore.push(rule);
+        } else if (filter === 'showOnly') {
+            CONTENT_FILTER.showOnly.push(rule);
+        }
+    }
+};
+
+clsCONTENT.clearContentFilter = function () {
+    CONTENT_FILTER.ignore = [
+        { key: "", values: [] }
+    ];
+    CONTENT_FILTER.showOnly = [
+        { key: "", values: [] }
+    ];
 };
 class clsEDITOR {
     static content = clsCONTENT.content;
@@ -2372,6 +2524,17 @@ clsEDITOR.show = function () {
 }
 
 clsEDITOR.addItem = function () {
+    if (PAGE_MODUS == PAGE_MODI.TEXTEDITOR) {
+        clsEDITOR.addItem_TEXTEDITOR();
+    }
+
+    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
+        clsEDITOR.addItem_DOCUMENTS();
+    }
+}
+
+
+clsEDITOR.addItem_TEXTEDITOR = function () {
     let currentValue = this.textarea?.value;
     let newJSON = [];
 
@@ -2397,6 +2560,21 @@ clsEDITOR.addItem = function () {
 
     this.textarea.value = JSON.stringify(newJSON, null, 2);
 }
+
+clsEDITOR.addItem_DOCUMENTS = function (i) {
+    // Implement the logic for adding an item in DOCUMENTS mode here
+    const keys = new Set();
+    MEINE_ITEMS.forEach(item => {
+        Object.keys(item).forEach(key => keys.add(key));
+    });
+
+    let newItem = {};
+    for (let key of keys) {
+        newItem[key] = key;
+    }
+    MEINE_ITEMS.push(newItem);
+};
+
 
 clsEDITOR.addKey = function (key) {
     let currentValue = this.textarea?.value;
@@ -2425,7 +2603,7 @@ clsEDITOR.orderKeysToFirst = function () {
     let currentJSON = JSON.parse(currentValue ?? '[]');
     let firstItem = currentJSON[0];
     const keysSorted = Object.keys(firstItem);
-    
+
     let newJSON = [];
     for (let item of currentJSON) {
         let newItem = {};
@@ -2484,7 +2662,7 @@ clsEDITOR.deleteKey = function (key) {
     }
 
     this.textarea.value = JSON.stringify(newJSON, null, 2);
-}   
+}
 
 
 clsEDITOR.isValidJSON = function () {
@@ -2559,13 +2737,21 @@ function renderContent() {
 
 }
 
-function getRowsForProperty(key) {
-    const multiRowProperties = ['titel', 'pfad', 'beschreibung', 'inhalt', 'text', 'content', 'body'];
-    return multiRowProperties.includes(key.toLowerCase()) ? 2 : 1;
+function getRowsForProperty(key, value) {
+    const estimatedCharsPerRow = 50;
+    const maxRows = 5;
+
+    const ThreeRowProperties = ['description', 'thumb'];
+    if (ThreeRowProperties.includes(key.toLowerCase())) return 3;
+
+    let returnValue = 1;
+    if (typeof value === 'string' && (value.includes('\n'))) returnValue += value.split('\n').length - 1;
+    if (typeof value === 'string' && value.length > estimatedCharsPerRow) returnValue += Math.floor(value.length / estimatedCharsPerRow);
+    return Math.min(returnValue, maxRows);
 }
 
 function isPropertyReadonly(key) {
-    const readonlyProperties = ['pfad', 'path', 'id', 'index'];
+    const readonlyProperties = ['id', 'index'];
     return readonlyProperties.includes(key.toLowerCase());
 }
 
@@ -2585,16 +2771,17 @@ function renderProperties() {
     propertiesContent.innerHTML = '';
     const Button_openDocument = document.getElementById('btn-open-document');
     Button_openDocument.removeAttribute('href');
-
-    if (!ACTIVE_ITEM || typeof ACTIVE_ITEM !== 'object') {
-        return;}
-
     Button_openDocument.hidden = true;
-    if (Object.keys(ACTIVE_ITEM).includes('pfad')) {
-        Button_openDocument.hidden = false;
-        Button_openDocument.setAttribute('href', ACTIVE_ITEM.pfad);
-    }
     
+    if (!ACTIVE_ITEM || typeof ACTIVE_ITEM !== 'object') {
+        return;
+    }
+
+    if (Object.keys(ACTIVE_ITEM).includes('path') && ACTIVE_ITEM.path.includes('.')) {
+        Button_openDocument.hidden = false;
+        Button_openDocument.setAttribute('href', ACTIVE_ITEM.path);
+    }
+
 
     let html = '';
 
@@ -2602,17 +2789,18 @@ function renderProperties() {
     for (const [key, value] of Object.entries(ACTIVE_ITEM)) {
         if (isIgnoreKey(key)) continue;
 
-        const rows = getRowsForProperty(key);
+        const rows = getRowsForProperty(key, value);
         const readonly = isPropertyReadonly(key);
         const readonlyAttr = readonly ? 'readonly' : '';
         const readonlyStyle = readonly ? 'background-color: #f3f4f6;' : '';
         const displayKey = key.charAt(0).toUpperCase() + key.slice(1); // Capitalize first letter
+        const isPredefinedKey = MEINE_PREDEFINED_KEYS.includes(key);
 
         html += `
     <!-- ${displayKey} -->
     <div id="id-properties-${key}" class="form-group">
-        <label>${displayKey}</label>
-        <textarea class="prop-input" data-field="${key}" rows="${rows}" style="${readonlyStyle}" ${readonlyAttr}>${value || ''}</textarea>
+        <label class="${isPredefinedKey ? 'preDefinedKey' : ''}">${displayKey}</label>
+        <textarea class="prop-input" data-field="${key}" rows="${rows}" style="${readonlyStyle} " ${readonlyAttr}>${value || ''}</textarea>
     </div>
 `;
     }
@@ -2624,16 +2812,34 @@ function renderProperties() {
 
     propertiesContent.innerHTML = html;
 }
-function getSidebarCategories(briefe) {
+function getSidebarCategories(items) {
+    // Collect unique values for each key across all briefs
     const valuesByKey = new Map();
+    for (const item of items) {
+        for (const [key, value] of Object.entries(item)) {
+            if (!valuesByKey.has(key)) 
+                valuesByKey.set(key, new Set());
 
-    briefe.forEach(brief => {
-        Object.entries(brief).forEach(([key, value]) => {
-            if (!valuesByKey.has(key)) valuesByKey.set(key, new Set());
+            // Handle 'tags' or 'tag' keys separately by splitting comma-separated values
+            if (key.toLowerCase() == 'tags' || key.toLowerCase() == 'tag') {
+                let values = value.split(',').map(v => v.trim());
+                for (const val of values) {
+                    valuesByKey.get(key).add(val);
+                }
+                continue;
+            }
+
+            // everything else, just add the value as is
             valuesByKey.get(key).add(value);
-        });
-    });
+        }
+    }
+    
+    // Remove keys that shouldn't be shown in the sidebar
+    for (const key of SIDEBAR_DONT_SHOW_KEYS) {
+        valuesByKey.delete(key);
+    }
 
+    // Convert the Map to the array structure for the sidebar
     return Array.from(valuesByKey, ([name, values]) => ({
         name,
         children: Array.from(values, value => ({ name: value }))
@@ -2654,16 +2860,6 @@ function generateKeyOptions(briefe) {
             children: Array.from(keys, key => ({ name: key }))
         }))
     ];
-}
-
-function SidebarItemClick(category, event) {
-    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
-        console.log('Ausgewählt:', category.name);
-    }
-
-    if (PAGE_MODUS == PAGE_MODI.TEXTEDITOR) {
-        _SidebarItemClick_TextEditor(category, event);
-    }
 }
 
 function _SidebarItemClick_TextEditor(category, event) {
@@ -2702,11 +2898,9 @@ function _SidebarItemClick_TextEditor(category, event) {
     }
 }
 
-
-
 function renderSidebar() {
-    const sidebar = document.querySelector('.sidebar-top');
-    if (!sidebar) return;
+    const sidebarTop = document.querySelector('.sidebar-top');
+    if (!sidebarTop) return;
 
     let sidebearcategories = [];
     if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
@@ -2718,9 +2912,18 @@ function renderSidebar() {
     }
 
     // Befüllt die Sidebar und aktiviert automatisch die Dropdown-Klicks
-    clsNav.CreateSidebar(sidebar, sidebearcategories, {
+    clsNav.CreateSidebar(sidebarTop, sidebearcategories, {
         clear: true,
         onItemClick: (category, event) => SidebarItemClick(category, event)
+    });
+
+    // Global Sidebar Blank Click
+    const sidebar = document.getElementById('id-sidebar');
+    sidebar.addEventListener('click', (event) => {
+        // check if the click was not on an anchor element
+        if (event.target.tagName.toLowerCase() !== 'a' && sidebar) {
+            SidebarBlankClick(event);
+        }
     });
 }
 renderSidebar()

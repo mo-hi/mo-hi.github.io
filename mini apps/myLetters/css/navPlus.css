@@ -21,3 +21,8 @@ nav div.drop>div.down>a {
 nav a:hover {
     filter: brightness(1.6);
 }
+
+nav div.drop > div.down > a.nav-js-active-link {
+    color: var(--color-nav-active-link);
+    background-color: var(--color-nav-active-link-bg);
+}

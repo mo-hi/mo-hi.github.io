@@ -1,13 +1,31 @@
-function getSidebarCategories(briefe) {
+function getSidebarCategories(items) {
+    // Collect unique values for each key across all briefs
     const valuesByKey = new Map();
+    for (const item of items) {
+        for (const [key, value] of Object.entries(item)) {
+            if (!valuesByKey.has(key)) 
+                valuesByKey.set(key, new Set());
 
-    briefe.forEach(brief => {
-        Object.entries(brief).forEach(([key, value]) => {
-            if (!valuesByKey.has(key)) valuesByKey.set(key, new Set());
+            // Handle 'tags' or 'tag' keys separately by splitting comma-separated values
+            if (key.toLowerCase() == 'tags' || key.toLowerCase() == 'tag') {
+                let values = value.split(',').map(v => v.trim());
+                for (const val of values) {
+                    valuesByKey.get(key).add(val);
+                }
+                continue;
+            }
+
+            // everything else, just add the value as is
             valuesByKey.get(key).add(value);
-        });
-    });
+        }
+    }
+    
+    // Remove keys that shouldn't be shown in the sidebar
+    for (const key of SIDEBAR_DONT_SHOW_KEYS) {
+        valuesByKey.delete(key);
+    }
 
+    // Convert the Map to the array structure for the sidebar
     return Array.from(valuesByKey, ([name, values]) => ({
         name,
         children: Array.from(values, value => ({ name: value }))
@@ -28,16 +46,6 @@ function generateKeyOptions(briefe) {
             children: Array.from(keys, key => ({ name: key }))
         }))
     ];
-}
-
-function SidebarItemClick(category, event) {
-    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
-        console.log('Ausgewählt:', category.name);
-    }
-
-    if (PAGE_MODUS == PAGE_MODI.TEXTEDITOR) {
-        _SidebarItemClick_TextEditor(category, event);
-    }
 }
 
 function _SidebarItemClick_TextEditor(category, event) {
@@ -76,11 +84,9 @@ function _SidebarItemClick_TextEditor(category, event) {
     }
 }
 
-
-
 function renderSidebar() {
-    const sidebar = document.querySelector('.sidebar-top');
-    if (!sidebar) return;
+    const sidebarTop = document.querySelector('.sidebar-top');
+    if (!sidebarTop) return;
 
     let sidebearcategories = [];
     if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
@@ -92,8 +98,17 @@ function renderSidebar() {
     }
 
     // Befüllt die Sidebar und aktiviert automatisch die Dropdown-Klicks
-    clsNav.CreateSidebar(sidebar, sidebearcategories, {
+    clsNav.CreateSidebar(sidebarTop, sidebearcategories, {
         clear: true,
         onItemClick: (category, event) => SidebarItemClick(category, event)
+    });
+
+    // Global Sidebar Blank Click
+    const sidebar = document.getElementById('id-sidebar');
+    sidebar.addEventListener('click', (event) => {
+        // check if the click was not on an anchor element
+        if (event.target.tagName.toLowerCase() !== 'a' && sidebar) {
+            SidebarBlankClick(event);
+        }
     });
 }

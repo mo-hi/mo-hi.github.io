@@ -43,6 +43,17 @@ clsEDITOR.show = function () {
 }
 
 clsEDITOR.addItem = function () {
+    if (PAGE_MODUS == PAGE_MODI.TEXTEDITOR) {
+        clsEDITOR.addItem_TEXTEDITOR();
+    }
+
+    if (PAGE_MODUS == PAGE_MODI.DOCUMENTS) {
+        clsEDITOR.addItem_DOCUMENTS();
+    }
+}
+
+
+clsEDITOR.addItem_TEXTEDITOR = function () {
     let currentValue = this.textarea?.value;
     let newJSON = [];
 
@@ -68,6 +79,21 @@ clsEDITOR.addItem = function () {
 
     this.textarea.value = JSON.stringify(newJSON, null, 2);
 }
+
+clsEDITOR.addItem_DOCUMENTS = function (i) {
+    // Implement the logic for adding an item in DOCUMENTS mode here
+    const keys = new Set();
+    MEINE_ITEMS.forEach(item => {
+        Object.keys(item).forEach(key => keys.add(key));
+    });
+
+    let newItem = {};
+    for (let key of keys) {
+        newItem[key] = key;
+    }
+    MEINE_ITEMS.push(newItem);
+};
+
 
 clsEDITOR.addKey = function (key) {
     let currentValue = this.textarea?.value;
@@ -96,7 +122,7 @@ clsEDITOR.orderKeysToFirst = function () {
     let currentJSON = JSON.parse(currentValue ?? '[]');
     let firstItem = currentJSON[0];
     const keysSorted = Object.keys(firstItem);
-    
+
     let newJSON = [];
     for (let item of currentJSON) {
         let newItem = {};
@@ -155,7 +181,7 @@ clsEDITOR.deleteKey = function (key) {
     }
 
     this.textarea.value = JSON.stringify(newJSON, null, 2);
-}   
+}
 
 
 clsEDITOR.isValidJSON = function () {

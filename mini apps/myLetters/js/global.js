@@ -11,6 +11,16 @@ var MEINE_ITEMS = [];
 var Items_Changed = []
 
 
+// Current Filter applied to Content
+var CONTENT_FILTER = {
+    ignore:[
+        {key: "", values: []}
+    ],
+    showOnly: [
+        {key: "", values: []}
+    ]
+}
+
 var ACTIVE_ITEM = null
 
 var REMEMBERED_CONTENT = null
@@ -20,15 +30,16 @@ class clsBasis {
     // or put global variables/core settings here
 }
 
-var DEFAULT_ITEM_DOCUMENT = {
+const DEFAULT_ITEM_DOCUMENT = {
             name: 'neues Item',
             path: 'somepath.pdf',
             
             description: '',
-            tags: ''
+            tags: '',
+            thumb: ''
         };
 
-var DEFAULT_ITEM_LINK = {
+const DEFAULT_ITEM_LINK = {
             name: 'google',
             url: 'https://www.google.com',
 
@@ -38,3 +49,13 @@ var DEFAULT_ITEM_LINK = {
 
 
 MEINE_ITEMS.push(DEFAULT_ITEM_DOCUMENT);
+
+
+var MEINE_PREDEFINED_KEYS = Array.from([
+    ...new Set([
+        ...Object.keys(DEFAULT_ITEM_DOCUMENT),
+        ...Object.keys(DEFAULT_ITEM_LINK)
+    ])
+]);
+
+const SIDEBAR_DONT_SHOW_KEYS = ['name','thumb'];

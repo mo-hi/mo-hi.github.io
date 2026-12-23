@@ -39,7 +39,7 @@
     box-sizing: border-box;
 }
 
-.preview-container .svg-brief {
+.preview-container .svg-item {
     width: 50%;
     height: auto;
     max-height: 72%;

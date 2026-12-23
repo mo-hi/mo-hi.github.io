@@ -44,6 +44,7 @@ const jsPaths = [
     'C:/git/mo-hi.github.io/basis/js/proto_Collection.js',
     path.join(__dirname, '../js/buttons menu.js'),
     path.join(__dirname, '../js/buttons properties.js'),
+    path.join(__dirname, '../js/click Sidebar.js'),
     path.join(__dirname, '../js/clsCONTENT.js'),
     path.join(__dirname, '../js/clsEDITOR.js'),
     path.join(__dirname, '../js/clsMENU.js'),
